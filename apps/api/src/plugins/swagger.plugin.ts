@@ -19,7 +19,9 @@ const API_DESCRIPTION = `API de Web Gastos.
 con \`POST /api/auth/sign-in/email\` desde esta misma página. El navegador guarda la cookie de
 sesión y la manda sola en las siguientes llamadas. Las rutas con candado la necesitan.
 
-Todos los errores tienen la forma \`{ error: { code, message, details? } }\`.`
+Todos los errores tienen la forma \`{ error: { code, message, details? } }\`.
+
+Cada respuesta trae la cabecera \`x-request-id\`; incluila al reportar un error.`
 
 /** Un tag por módulo. Al crear un módulo nuevo, sumarlo acá con su descripción. */
 const TAGS = [

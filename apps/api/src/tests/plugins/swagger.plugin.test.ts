@@ -1,6 +1,6 @@
+import { amountCentsSchema } from '@web-gastos/shared'
 import type { OpenAPIV3 } from 'openapi-types'
 import { beforeAll, describe, expect, it } from 'vitest'
-
 import { z } from 'zod'
 
 import { SESSION_COOKIE_SCHEME, sessionSecurity } from '../../config/openapi.config.ts'
@@ -103,7 +103,7 @@ describe('ruta protegida documentada según la convención', () => {
           summary: 'Ruta de ejemplo',
           security: sessionSecurity,
           response: {
-            200: z.object({ amountCents: z.number().int().meta({ example: 150000 }) }),
+            200: z.object({ amountCents: amountCentsSchema }),
             401: errorResponseSchema,
           },
         },

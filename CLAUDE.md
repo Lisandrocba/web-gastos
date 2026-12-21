@@ -49,7 +49,8 @@ yarn docker:migrate:test # aplica las migraciones pendientes solo en web_gastos_
 yarn docker:up           # Postgres + API en contenedor, sin Node local
 yarn docker:logs         # logs de la API en contenedor
 yarn docker:down         # baja todo; los datos quedan en el volumen
-yarn docker:reset        # baja todo y BORRA la base local
+yarn docker:reset        # baja todo y BORRA las dos bases locales (web_gastos y web_gastos_test);
+                         # después correr yarn db:up y yarn docker:migrate
 yarn workspace @web-gastos/api db:seed   # corre prisma/seed.ts (hoy vacío)
 ```
 
@@ -67,7 +68,8 @@ app.ts                 Arma la app (plugins + módulos). No levanta el server.
 server.ts              Carga el .env, valida variables y hace listen.
 config/                env.ts (variables validadas con Zod), database.ts, app.config.ts,
                        openapi.config.ts (sessionSecurity para documentar rutas protegidas)
-plugins/               Infraestructura transversal: prisma, auth, cors, swagger, error-handler
+plugins/               Infraestructura transversal: prisma, auth, cors, swagger, error-handler,
+                       security-headers, request-id
 hooks/                 Hooks reutilizables, ej. require-session.hook.ts
 modules/<modulo>/      Una carpeta por dominio (ver abajo)
 shared/errors/         AppError y sus subclases (NotFoundError, ForbiddenError, ...)
@@ -120,7 +122,8 @@ El código lo van a leer personas. Priorizar que se entienda de una pasada antes
 ## Reglas del dominio
 
 - **Montos siempre enteros en centavos** (`amountCents: number`). Convertir solo con
-  `toCents` / `fromCents` / `formatMoney` de `@web-gastos/shared`.
+  `toCents` / `fromCents` / `formatMoney` de `@web-gastos/shared`. En requests, validar con
+  `moneySchema` / `amountCentsSchema` / `currencyCodeSchema` de `@web-gastos/shared`.
 - Moneda por espacio, `ARS` por defecto (`DEFAULT_CURRENCY`).
 - Roles de un espacio: `OWNER`, `EDITOR`, `VIEWER` (`MEMBER_ROLES` en shared).
   - `VIEWER` solo lee. `EDITOR` carga y edita gastos. `OWNER` además gestiona miembros y el espacio.
