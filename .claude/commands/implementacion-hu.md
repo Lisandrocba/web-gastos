@@ -44,9 +44,23 @@ una rama o un PR con el ID de la HU):
    comentarios, sub-issues, links y **estado actual**. Si no hay herramientas de Linear o falla el
    acceso, pedile al usuario que pegue el contenido de la HU y seguí con eso (los cambios de
    estado quedan para que los haga a mano).
-4. Verificá que el árbol de git esté limpio. Creá la rama desde `dev` actualizada
-   (`git fetch && git switch dev && git pull`): `lis-<n>-<descripcion-corta-en-kebab-case>`.
-   Si ya existe, preguntá si seguir en ella. `main` es producción: nunca partir de ahí.
+4. Prepará la rama. Siempre se parte de la última versión de `dev`, nunca de la rama en la que
+   estés parado ni de `main` (que es producción):
+   1. `git status --porcelain`. **Si hay cambios sin commitear, frená** y mostrale al usuario
+      qué archivos son y en qué rama está. Preguntale qué hacer (commitearlos en su rama,
+      guardarlos con `git stash` o descartarlos); no los muevas, guardes ni borres sin su
+      respuesta.
+   2. `git branch --show-current`. Si no estás en `dev`: `git switch dev`.
+   3. `git pull --ff-only origin dev` para traer lo último. Si falla (por ejemplo, `dev` local
+      tiene commits que no están en `origin`), frená y explicale al usuario qué pasa.
+   4. Armá el nombre de la rama con el ID y el título de la HU: usá el branch name que sugiere
+      Linear (campo `gitBranchName` de la HU) si sigue la forma
+      `lis-<n>-<descripcion-corta-en-kebab-case>`; si no, armalo vos con esa forma (minúsculas,
+      sin tildes, 3 a 5 palabras). Ej.: `lis-12-crear-espacio`.
+   5. Si la rama ya existe (local o en `origin`), preguntá si seguir en ella o crear otra. Si no
+      existe: `git switch -c <rama>` desde `dev` actualizada.
+   6. Confirmá con `git branch --show-current` y `git log -1 --oneline` que estás en la rama nueva
+      y que parte del último commit de `origin/dev`.
 5. Si la HU toca la base, verificá que Postgres esté arriba (`yarn db:up`) y las migraciones al
    día (`yarn docker:migrate`).
 6. Mové la HU a `In Progress` (siguiendo las reglas de arriba) y dejá un comentario corto:
