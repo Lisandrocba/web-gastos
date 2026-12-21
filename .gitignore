@@ -1,0 +1,33 @@
+# Dependencias
+node_modules/
+
+# Builds y reportes
+dist/
+coverage/
+*.tsbuildinfo
+
+# Cliente de Prisma generado
+apps/api/src/generated/
+
+# Variables de entorno (se versiona solo .env.example)
+.env
+.env.*
+!.env.example
+
+# Claude Code: configuración personal y planes de trabajo locales
+.claude/settings.local.json
+.claude/planes/
+
+# Sistema y editores
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.log
+
+# Yarn (se usa vía Corepack, no hace falta versionar el binario)
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+.pnp.*
