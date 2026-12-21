@@ -1,0 +1,57 @@
+import Fastify, { type FastifyServerOptions } from 'fastify'
+import {
+  serializerCompiler,
+  validatorCompiler,
+  type ZodTypeProvider,
+} from 'fastify-type-provider-zod'
+
+import { appConfig } from './config/app.config.ts'
+import { createPrismaClient, type PrismaClient } from './config/database.ts'
+import type { Env } from './config/env.ts'
+import { authModule } from './modules/auth/index.ts'
+import { healthModule } from './modules/health/index.ts'
+import { authPlugin } from './plugins/auth.plugin.ts'
+import { corsPlugin } from './plugins/cors.plugin.ts'
+import { errorHandlerPlugin } from './plugins/error-handler.plugin.ts'
+import { prismaPlugin } from './plugins/prisma.plugin.ts'
+import { swaggerPlugin } from './plugins/swagger.plugin.ts'
+
+export interface BuildAppOptions {
+  env: Env
+  /** Se puede inyectar un cliente propio (por ejemplo, uno falso en los tests). */
+  prisma?: PrismaClient
+}
+
+/**
+ * Arma la aplicación sin levantar el servidor, así los tests la pueden usar con `app.inject`.
+ * El orden importa: primero los plugins de infraestructura, después los módulos con rutas.
+ */
+export async function buildApp({
+  env,
+  prisma = createPrismaClient(env.DATABASE_URL),
+}: BuildAppOptions) {
+  const app = Fastify({ logger: buildLoggerOptions(env) }).withTypeProvider<ZodTypeProvider>()
+
+  app.setValidatorCompiler(validatorCompiler)
+  app.setSerializerCompiler(serializerCompiler)
+
+  await app.register(errorHandlerPlugin)
+  await app.register(corsPlugin, { env })
+  if (env.NODE_ENV !== 'production') {
+    await app.register(swaggerPlugin)
+  }
+  await app.register(prismaPlugin, { prisma })
+  await app.register(authPlugin, { env })
+
+  await app.register(authModule, { prefix: appConfig.apiPrefix, baseUrl: env.BETTER_AUTH_URL })
+  await app.register(healthModule, { prefix: appConfig.apiPrefix })
+
+  return app
+}
+
+function buildLoggerOptions(env: Env): FastifyServerOptions['logger'] {
+  if (env.NODE_ENV === 'development') {
+    return { level: env.LOG_LEVEL, transport: { target: 'pino-pretty' } }
+  }
+  return { level: env.LOG_LEVEL }
+}

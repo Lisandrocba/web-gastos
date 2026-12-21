@@ -1,0 +1,51 @@
+{
+  "name": "web-gastos",
+  "private": true,
+  "type": "module",
+  "packageManager": "yarn@4.19.0",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "yarn workspace @web-gastos/shared build && yarn workspace @web-gastos/api dev",
+    "build": "yarn workspaces foreach -Apt run build",
+    "typecheck": "yarn workspace @web-gastos/shared build && yarn workspaces foreach -Ap run typecheck",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier . --write",
+    "format:check": "prettier . --check",
+    "test": "yarn workspaces foreach -Ap run test",
+    "test:coverage": "yarn workspaces foreach -Ap run test:coverage",
+    "db:up": "docker compose up -d postgres",
+    "db:down": "docker compose down"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^24.0.0",
+    "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.2.0",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.3",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.76.0"
+  },
+  "resolutions": {
+    "vite": "^7.3.8",
+    "rollup": "npm:@rollup/wasm-node@^4.71.1"
+  },
+  "dependenciesMeta": {
+    "@prisma/engines": {
+      "built": true
+    },
+    "esbuild": {
+      "built": true
+    },
+    "prisma": {
+      "built": true
+    }
+  }
+}
