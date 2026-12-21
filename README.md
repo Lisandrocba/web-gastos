@@ -32,18 +32,18 @@ contenedores (misma URL; no recarga al guardar, se reconstruye con cada `docker:
 
 ### Scripts de Docker
 
-| Script                                   | Qué hace                                                              |
-| ---------------------------------------- | --------------------------------------------------------------------- |
-| `yarn db:up` / `yarn db:down`            | Levanta o baja solo PostgreSQL                                        |
-| `yarn docker:up`                         | PostgreSQL + API en contenedor                                        |
-| `yarn docker:logs`                       | Logs de la API en contenedor                                          |
-| `yarn docker:down`                       | Baja todo. Los datos quedan guardados en el volumen                   |
-| `yarn docker:reset`                      | Baja todo y **borra la base local**                                   |
-| `yarn docker:migrate`                    | Aplica las migraciones pendientes en `web_gastos` y `web_gastos_test` |
-| `yarn docker:migrate:test`               | Aplica las migraciones pendientes solo en `web_gastos_test`           |
-| `yarn docker:migrate:new <nombre>`       | Crea una migración a partir de `schema.prisma` y la aplica            |
-| `yarn docker:prisma <comando>`           | Cualquier comando de la CLI de Prisma, ej. `migrate status`           |
-| `yarn workspace @web-gastos/api db:seed` | Corre `prisma/seed.ts` (hoy vacío)                                    |
+| Script                                   | Qué hace                                                                                                                      |
+| ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `yarn db:up` / `yarn db:down`            | Levanta o baja solo PostgreSQL                                                                                                |
+| `yarn docker:up`                         | PostgreSQL + API en contenedor                                                                                                |
+| `yarn docker:logs`                       | Logs de la API en contenedor                                                                                                  |
+| `yarn docker:down`                       | Baja todo. Los datos quedan guardados en el volumen                                                                           |
+| `yarn docker:reset`                      | Baja todo y **borra las dos bases locales** (`web_gastos` y `web_gastos_test`). Después: `yarn db:up` y `yarn docker:migrate` |
+| `yarn docker:migrate`                    | Aplica las migraciones pendientes en `web_gastos` y `web_gastos_test`                                                         |
+| `yarn docker:migrate:test`               | Aplica las migraciones pendientes solo en `web_gastos_test`                                                                   |
+| `yarn docker:migrate:new <nombre>`       | Crea una migración a partir de `schema.prisma` y la aplica                                                                    |
+| `yarn docker:prisma <comando>`           | Cualquier comando de la CLI de Prisma, ej. `migrate status`                                                                   |
+| `yarn workspace @web-gastos/api db:seed` | Corre `prisma/seed.ts` (hoy vacío)                                                                                            |
 
 Las migraciones corren dentro de un contenedor Linux porque en Windows con Smart App Control el
 motor de Prisma queda bloqueado ([ADR 0007](docs/adr/0007-docker-para-el-entorno-local.md)).

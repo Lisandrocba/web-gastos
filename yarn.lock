@@ -529,6 +529,16 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@fastify/helmet@npm:^13.2.1":
+  version: 13.2.1
+  resolution: "@fastify/helmet@npm:13.2.1"
+  dependencies:
+    fastify-plugin: "npm:^6.0.0"
+    helmet: "npm:^8.0.0"
+  checksum: 10c0/06b991d47c18a8ace88df131e3ac5755c4e47d2dfa41b400fdac47fa0a1997abfee9fec6cdae0ae73cf466557bf336da4e40b5f1eaac5660ef6aa65ca348d29c
+  languageName: node
+  linkType: hard
+
 "@fastify/merge-json-schemas@npm:^0.2.0":
   version: 0.2.2
   resolution: "@fastify/merge-json-schemas@npm:0.2.2"
@@ -1599,6 +1609,7 @@ __metadata:
   resolution: "@web-gastos/api@workspace:apps/api"
   dependencies:
     "@fastify/cors": "npm:^11.4.3"
+    "@fastify/helmet": "npm:^13.2.1"
     "@fastify/swagger": "npm:^9.10.0"
     "@fastify/swagger-ui": "npm:^6.1.5"
     "@prisma/adapter-pg": "npm:~7.10.1"
@@ -1626,6 +1637,7 @@ __metadata:
     "@vitest/coverage-v8": "npm:^4.1.12"
     typescript: "npm:~6.0.3"
     vitest: "npm:^4.1.12"
+    zod: "npm:^4.6.7"
   languageName: unknown
   linkType: soft
 
@@ -2860,6 +2872,13 @@ __metadata:
   dependencies:
     hookified: "npm:^3.1.0"
   checksum: 10c0/4637561ed87ebbe9291252a539981816da985ca680209de237c04b68ffbdfc23f85a8835ad90169f0a62305c79350afae52ea325b66b6dbe214329109d498fbb
+  languageName: node
+  linkType: hard
+
+"helmet@npm:^8.0.0":
+  version: 8.3.1
+  resolution: "helmet@npm:8.3.1"
+  checksum: 10c0/206713452d45ac26550faeae494003a5d832214547a4eb94f2348a4b757906ed5af50229d6d5a75b0cdeef3d3b0c76d13bd4fa0aa5acfc3ea94462b6fa4638fe
   languageName: node
   linkType: hard
 

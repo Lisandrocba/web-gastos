@@ -1,3 +1,5 @@
+import { randomUUID } from 'node:crypto'
+
 import Fastify, { type FastifyServerOptions } from 'fastify'
 import {
   serializerCompiler,
@@ -14,6 +16,8 @@ import { authPlugin } from './plugins/auth.plugin.ts'
 import { corsPlugin } from './plugins/cors.plugin.ts'
 import { errorHandlerPlugin } from './plugins/error-handler.plugin.ts'
 import { prismaPlugin } from './plugins/prisma.plugin.ts'
+import { requestIdPlugin } from './plugins/request-id.plugin.ts'
+import { securityHeadersPlugin } from './plugins/security-headers.plugin.ts'
 import { swaggerPlugin } from './plugins/swagger.plugin.ts'
 
 export interface BuildAppOptions {
@@ -30,11 +34,19 @@ export async function buildApp({
   env,
   prisma = createPrismaClient(env.DATABASE_URL),
 }: BuildAppOptions) {
-  const app = Fastify({ logger: buildLoggerOptions(env) }).withTypeProvider<ZodTypeProvider>()
+  const app = Fastify({
+    logger: buildLoggerOptions(env),
+    // El id siempre lo genera la API: ignora el `x-request-id` que mande el cliente.
+    genReqId: () => randomUUID(),
+  }).withTypeProvider<ZodTypeProvider>()
 
   app.setValidatorCompiler(validatorCompiler)
   app.setSerializerCompiler(serializerCompiler)
 
+  // Primero las cabeceras de seguridad y el id de request, para que cubran también los
+  // errores y el 404.
+  await app.register(securityHeadersPlugin)
+  await app.register(requestIdPlugin)
   await app.register(errorHandlerPlugin)
   await app.register(corsPlugin, { env })
   await app.register(prismaPlugin, { prisma })
