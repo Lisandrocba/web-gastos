@@ -1,0 +1,80 @@
+# Integración continua: corre los mismos chequeos que pide CLAUDE.md antes de dar una tarea por
+# terminada. Ver docs/adr/0008-integracion-continua.md.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [dev, main]
+
+# Un push nuevo a la misma rama o PR cancela la corrida anterior, que ya quedó vieja.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: Lint, tipos, build y tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Node (versión de .nvmrc)
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+
+      # Corepack instala la versión de Yarn fijada en "packageManager". Va después de setup-node
+      # para que use ese Node, y por eso el cache de Yarn se arma aparte con actions/cache.
+      - name: Activar Corepack
+        run: corepack enable
+
+      - name: Ubicar el cache de Yarn
+        id: yarn-cache
+        run: echo "dir=$(yarn config get cacheFolder)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache de Yarn
+        uses: actions/cache@v6
+        with:
+          path: ${{ steps.yarn-cache.outputs.dir }}
+          key: yarn-${{ runner.os }}-${{ hashFiles('yarn.lock') }}
+          restore-keys: yarn-${{ runner.os }}-
+
+      # --immutable falla si el yarn.lock no está al día con los package.json.
+      # El postinstall de la API genera el cliente de Prisma (no necesita base de datos).
+      - name: Instalar dependencias
+        run: yarn install --immutable
+
+      - name: Lint
+        run: yarn lint
+
+      - name: Formato
+        run: yarn format:check
+
+      - name: Tipos
+        run: yarn typecheck
+
+      - name: Build
+        run: yarn build
+
+      # Los umbrales (80 % global, 90 % en services) están en cada vitest.config.ts:
+      # si no se llega, este paso falla.
+      - name: Tests con coverage
+        run: yarn test:coverage
+
+      - name: Subir reporte de coverage
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage
+          path: |
+            apps/*/coverage
+            packages/*/coverage
+          if-no-files-found: ignore
+          retention-days: 7

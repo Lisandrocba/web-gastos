@@ -54,7 +54,9 @@ yarn docker:reset        # baja todo y BORRA la base local
 Docker y sus scripts están explicados en el README y en `docs/adr/0007-docker-para-el-entorno-local.md`.
 
 Antes de dar una tarea por terminada tienen que pasar: `yarn lint`, `yarn typecheck`,
-`yarn test:coverage` y `yarn format:check`.
+`yarn test:coverage` y `yarn format:check`. GitHub Actions corre esos mismos chequeos (más
+`yarn build`) en cada PR y en cada push a `dev` y `main` (`.github/workflows/ci.yml`, ver
+`docs/adr/0008-integracion-continua.md`).
 
 ## Back: estructura de `apps/api/src`
 
