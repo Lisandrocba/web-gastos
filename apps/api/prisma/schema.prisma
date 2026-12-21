@@ -78,3 +78,27 @@ model Verification {
   @@index([identifier])
   @@map("verification")
 }
+
+// ---------------------------------------------------------------------------
+// Tablas de dominio. A diferencia de las de Better Auth, usan columnas
+// snake_case con @map (ver "Base de datos" en CLAUDE.md).
+// ---------------------------------------------------------------------------
+
+// Tipos de espacio. Tiene que coincidir con SPACE_TYPES de @web-gastos/shared (lo verifica un test).
+enum SpaceType {
+  HOME
+  BUSINESS
+
+  @@map("space_type")
+}
+
+model Space {
+  id        String    @id @default(uuid())
+  name      String
+  type      SpaceType
+  // Código ISO 4217. "ARS" es DEFAULT_CURRENCY de @web-gastos/shared.
+  currency  String    @default("ARS") @db.Char(3)
+  createdAt DateTime  @default(now()) @map("created_at")
+
+  @@map("spaces")
+}

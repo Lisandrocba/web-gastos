@@ -38,17 +38,19 @@ docs/adr/       Decisiones de arquitectura
 corepack enable          # una sola vez, para usar la versión de Yarn del repo
 yarn install
 yarn db:up               # Postgres local con Docker (espera a que esté sano)
-yarn docker:migrate      # aplica las migraciones pendientes (desde un contenedor Linux)
+yarn docker:migrate      # aplica las migraciones pendientes en web_gastos y web_gastos_test
 yarn dev                 # levanta la API en modo watch: http://localhost:3000/docs
-yarn test                # tests de todos los workspaces
+yarn test                # tests de todos los workspaces (necesita Postgres arriba, ver "Tests")
 yarn test:coverage       # tests + umbrales de coverage
 yarn lint && yarn typecheck && yarn format:check
 
 yarn docker:migrate:new <nombre>   # crea y aplica una migración nueva (queda en prisma/migrations)
+yarn docker:migrate:test # aplica las migraciones pendientes solo en web_gastos_test
 yarn docker:up           # Postgres + API en contenedor, sin Node local
 yarn docker:logs         # logs de la API en contenedor
 yarn docker:down         # baja todo; los datos quedan en el volumen
 yarn docker:reset        # baja todo y BORRA la base local
+yarn workspace @web-gastos/api db:seed   # corre prisma/seed.ts (hoy vacío)
 ```
 
 Docker y sus scripts están explicados en el README y en `docs/adr/0007-docker-para-el-entorno-local.md`.
@@ -193,6 +195,11 @@ guarda la cookie de sesión y la manda sola.
   `yarn docker:migrate:new <nombre_en_snake_case>` (o `db:migrate` si el motor de Prisma corre en
   la PC). Nunca escribir el SQL a mano ni editar una migración ya mergeada.
 - Tablas en `snake_case` con `@@map`, modelos en `PascalCase`.
+- Columnas: en las tablas de dominio (`spaces`, y las que sigan), `snake_case` con `@map`
+  (`createdAt DateTime @map("created_at")`). Las tablas de Better Auth (`user`, `session`, ...)
+  quedan con las columnas camelCase que genera su CLI; no se tocan a mano.
+- `yarn docker:migrate` aplica las migraciones pendientes en `web_gastos` **y** en
+  `web_gastos_test` (ver "Tests" y `docs/adr/0009-base-de-test-para-integracion.md`).
 
 ## Tests
 
@@ -202,6 +209,12 @@ guarda la cookie de sesión y la manda sola.
   permisos y cada error que se lanza.
 - **Rutas**: tests de integración con `buildTestApp()` y `app.inject` (ver
   `tests/helpers/test-app.ts`).
+- **Contra la base real** (ej. constraints o enums que TypeScript no puede probar):
+  `*.integration.test.ts` en `tests/database/`, con el `PrismaClient` que arma
+  `createTestPrisma()` (`tests/helpers/test-database.ts`). Corren siempre, dentro de `yarn test` y
+  `yarn test:coverage`, en la PC y en CI; necesitan `yarn db:up` + `yarn docker:migrate` (si no,
+  fallan con un mensaje que dice qué levantar). Cada test borra por `id` lo que crea en un
+  `afterEach`, sin truncar tablas.
 - Nombres de tests en español, describiendo comportamiento: `'responde 403 si el usuario es lector'`.
 - Estructura Arrange / Act / Assert separada por líneas en blanco.
 - **Coverage mínimo: 80 % global y 90 % en `*.service.ts`.** El build de tests falla si no llega.
