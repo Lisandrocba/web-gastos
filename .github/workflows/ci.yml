@@ -21,6 +21,26 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
 
+    # Base de test para los tests de integración contra Postgres real (ver ADR 0009). Mismo
+    # usuario y clave que docker-compose.yml.
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_USER: gastos
+          POSTGRES_PASSWORD: gastos
+          POSTGRES_DB: web_gastos_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U gastos -d web_gastos_test"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=10
+
+    env:
+      DATABASE_URL_TEST: postgresql://gastos:gastos@localhost:5432/web_gastos_test
+
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -62,6 +82,13 @@ jobs:
 
       - name: Build
         run: yarn build
+
+      # El schema-engine de Prisma corre sin problema en Linux, a diferencia de en la PC
+      # (ver docs/adr/0007-docker-para-el-entorno-local.md).
+      - name: Migraciones en la base de test
+        run: yarn workspace @web-gastos/api prisma migrate deploy
+        env:
+          DATABASE_URL: ${{ env.DATABASE_URL_TEST }}
 
       # Los umbrales (80 % global, 90 % en services) están en cada vitest.config.ts:
       # si no se llega, este paso falla.

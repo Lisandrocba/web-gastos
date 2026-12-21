@@ -1,9 +1,10 @@
 # Entorno local con Docker. Ver la sección "Entorno local" del README.
 #
-#   yarn db:up            solo PostgreSQL (para correr la API en la PC con `yarn dev`)
-#   yarn docker:up        PostgreSQL + API en contenedor (http://localhost:3000/docs)
-#   yarn docker:migrate   aplica las migraciones de Prisma desde un contenedor Linux
-#   yarn docker:down      baja todo (los datos quedan en el volumen)
+#   yarn db:up                 solo PostgreSQL (para correr la API en la PC con `yarn dev`)
+#   yarn docker:up             PostgreSQL + API en contenedor (http://localhost:3000/docs)
+#   yarn docker:migrate        aplica las migraciones de Prisma en web_gastos y web_gastos_test
+#   yarn docker:migrate:test   aplica las migraciones solo en la base de test
+#   yarn docker:down           baja todo (los datos quedan en el volumen)
 #
 # Las variables se pueden cambiar con un `.env` en la raíz (ver `.env.example`).
 name: web-gastos
@@ -16,6 +17,21 @@ x-api-image: &api-image
   image: web-gastos-api:dev
 
 x-database-url: &database-url postgresql://${POSTGRES_USER:-gastos}:${POSTGRES_PASSWORD:-gastos}@postgres:5432/${POSTGRES_DB:-web_gastos}
+x-database-url-test: &database-url-test postgresql://${POSTGRES_USER:-gastos}:${POSTGRES_PASSWORD:-gastos}@postgres:5432/${POSTGRES_DB:-web_gastos}_test
+
+# Config común de la CLI de Prisma en Linux (ver el servicio `prisma` más abajo). Los servicios
+# que la usan solo cambian el `DATABASE_URL`.
+x-prisma-cli: &prisma-cli
+  <<: *api-image
+  profiles: [tools]
+  working_dir: /app/apps/api
+  entrypoint: ['yarn', 'prisma']
+  command: ['migrate', 'deploy']
+  volumes:
+    - ./apps/api/prisma:/app/apps/api/prisma
+  depends_on:
+    postgres:
+      condition: service_healthy
 
 services:
   postgres:
@@ -57,18 +73,16 @@ services:
   # migraciones (binario nativo) queda bloqueado. Monta prisma/ para que las migraciones
   # nuevas queden en el repo.
   prisma:
-    <<: *api-image
-    profiles: [tools]
-    working_dir: /app/apps/api
-    entrypoint: ['yarn', 'prisma']
-    command: ['migrate', 'deploy']
+    <<: *prisma-cli
     environment:
       DATABASE_URL: *database-url
-    volumes:
-      - ./apps/api/prisma:/app/apps/api/prisma
-    depends_on:
-      postgres:
-        condition: service_healthy
+
+  # Misma CLI, pero contra web_gastos_test (ver ADR 0009). `migrate deploy` crea la base si
+  # todavía no existe.
+  prisma-test:
+    <<: *prisma-cli
+    environment:
+      DATABASE_URL: *database-url-test
 
 volumes:
   postgres-data:

@@ -25,7 +25,8 @@
     "docker:up": "docker compose --profile api up -d --build --wait",
     "docker:down": "docker compose --profile api --profile tools down",
     "docker:logs": "docker compose --profile api logs -f api",
-    "docker:migrate": "docker compose run --rm --build prisma migrate deploy",
+    "docker:migrate": "docker compose run --rm --build prisma migrate deploy && yarn docker:migrate:test",
+    "docker:migrate:test": "docker compose run --rm --build prisma-test migrate deploy",
     "docker:migrate:new": "docker compose run --rm --build prisma migrate dev --name",
     "docker:prisma": "docker compose run --rm prisma",
     "docker:reset": "docker compose --profile api --profile tools down -v"
