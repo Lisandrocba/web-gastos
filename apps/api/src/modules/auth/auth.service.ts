@@ -1,5 +1,6 @@
 import { betterAuth } from 'better-auth'
 import { prismaAdapter } from 'better-auth/adapters/prisma'
+import { openAPI } from 'better-auth/plugins'
 
 import { appConfig } from '../../config/app.config.ts'
 import type { PrismaClient } from '../../config/database.ts'
@@ -28,6 +29,8 @@ export function createAuth({ prisma, env }: CreateAuthDependencies) {
       enabled: true,
     },
     socialProviders: buildSocialProviders(env),
+    // Solo para generar el OpenAPI que se suma a /docs. Su página propia queda deshabilitada.
+    plugins: [openAPI({ disableDefaultReference: true })],
   })
 }
 

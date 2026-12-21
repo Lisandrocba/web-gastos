@@ -25,6 +25,8 @@ consecuencia. Escribís en español (Argentina).
 - **Rutas**: integración con `buildTestApp()` y `app.inject`. Status, forma de la respuesta,
   validación de entrada (400), sin sesión (401) y sin permiso (403). Para simular sesión, espiá
   `app.auth.api.getSession` como en `tests/hooks/require-session.hook.test.ts`.
+- **Documentación**: `tests/plugins/swagger.plugin.test.ts` tiene que pasar sin cambios. Si
+  falla, la ruta quedó mal documentada: reportalo como bug del implementador, no relajes el test.
 - **Repositories**: solo si tienen lógica propia (filtros, mapeos); con un Prisma falso.
 - Nombres en español que describan comportamiento: `'responde 403 si el usuario es lector'`.
 - Arrange / Act / Assert separados por una línea en blanco. Un comportamiento por test.

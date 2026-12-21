@@ -10,6 +10,7 @@ export function registerHealthRoutes(app: FastifyInstance, controller: HealthCon
       schema: {
         tags: ['health'],
         summary: 'Estado de la API y de la base de datos',
+        description: 'Responde 200 si la base contesta y 503 si no. No necesita sesión.',
         response: {
           200: healthResponseSchema,
           503: healthResponseSchema,

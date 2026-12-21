@@ -1,15 +1,74 @@
-# Base de datos local para desarrollo. Levantar con: pnpm db:up
+# Entorno local con Docker. Ver la sección "Entorno local" del README.
+#
+#   yarn db:up            solo PostgreSQL (para correr la API en la PC con `yarn dev`)
+#   yarn docker:up        PostgreSQL + API en contenedor (http://localhost:3000/docs)
+#   yarn docker:migrate   aplica las migraciones de Prisma desde un contenedor Linux
+#   yarn docker:down      baja todo (los datos quedan en el volumen)
+#
+# Las variables se pueden cambiar con un `.env` en la raíz (ver `.env.example`).
+name: web-gastos
+
+x-api-image: &api-image
+  build:
+    context: .
+    dockerfile: apps/api/Dockerfile
+    target: dev
+  image: web-gastos-api:dev
+
+x-database-url: &database-url postgresql://${POSTGRES_USER:-gastos}:${POSTGRES_PASSWORD:-gastos}@postgres:5432/${POSTGRES_DB:-web_gastos}
+
 services:
   postgres:
     image: postgres:18-alpine
     environment:
-      POSTGRES_USER: gastos
-      POSTGRES_PASSWORD: gastos
-      POSTGRES_DB: web_gastos
+      POSTGRES_USER: ${POSTGRES_USER:-gastos}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-gastos}
+      POSTGRES_DB: ${POSTGRES_DB:-web_gastos}
     ports:
-      - '5432:5432'
+      - '${POSTGRES_PORT:-5432}:5432'
     volumes:
       - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+  # API en modo desarrollo (con /docs). Toma el resto de las variables de apps/api/.env.
+  api:
+    <<: *api-image
+    profiles: [api]
+    env_file:
+      - path: apps/api/.env
+        required: false
+    environment:
+      NODE_ENV: development
+      HOST: 0.0.0.0
+      PORT: 3000
+      DATABASE_URL: *database-url
+    ports:
+      - '${API_PORT:-3000}:3000'
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  # CLI de Prisma en Linux. Existe porque en Windows con Smart App Control el motor de
+  # migraciones (binario nativo) queda bloqueado. Monta prisma/ para que las migraciones
+  # nuevas queden en el repo.
+  prisma:
+    <<: *api-image
+    profiles: [tools]
+    working_dir: /app/apps/api
+    entrypoint: ['yarn', 'prisma']
+    command: ['migrate', 'deploy']
+    environment:
+      DATABASE_URL: *database-url
+    volumes:
+      - ./apps/api/prisma:/app/apps/api/prisma
+    depends_on:
+      postgres:
+        condition: service_healthy
 
 volumes:
   postgres-data:

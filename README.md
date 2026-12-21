@@ -4,17 +4,81 @@ Web para llevar los gastos mensuales del hogar, y a futuro de empresas. Espacios
 carga de gastos por voz o comprobante, alertas y un asistente con IA que recomienda cómo usar el
 dinero. React + Fastify + PostgreSQL.
 
-## Empezar
+Las reglas del proyecto, la estructura y los comandos están en [`CLAUDE.md`](CLAUDE.md).
 
-Requisitos: Node 24 y Docker.
+## Entorno local
+
+Requisitos: Node 24 y [Docker Desktop](https://www.docker.com/products/docker-desktop/) abierto.
+
+### Primera vez
 
 ```bash
-corepack enable
+corepack enable                           # usa la versión de Yarn del repo
 yarn install
-cp apps/api/.env.example apps/api/.env   # completar BETTER_AUTH_SECRET
-yarn db:up
-yarn workspace @web-gastos/api db:migrate
-yarn dev                                  # API en http://localhost:3000, docs en /docs
+cp apps/api/.env.example apps/api/.env    # completar BETTER_AUTH_SECRET (ver el comentario)
+yarn db:up                                # PostgreSQL en Docker
+yarn docker:migrate                       # crea las tablas
 ```
 
-Las reglas del proyecto, la estructura y los comandos están en [`CLAUDE.md`](CLAUDE.md).
+### Día a día
+
+```bash
+yarn db:up        # si Postgres no está arriba
+yarn dev          # API con recarga al guardar en http://localhost:3000
+```
+
+Sin Node en la PC, o para probar la imagen: `yarn docker:up` levanta Postgres y la API en
+contenedores (misma URL; no recarga al guardar, se reconstruye con cada `docker:up`).
+
+### Scripts de Docker
+
+| Script                             | Qué hace                                                    |
+| ---------------------------------- | ----------------------------------------------------------- |
+| `yarn db:up` / `yarn db:down`      | Levanta o baja solo PostgreSQL                              |
+| `yarn docker:up`                   | PostgreSQL + API en contenedor                              |
+| `yarn docker:logs`                 | Logs de la API en contenedor                                |
+| `yarn docker:down`                 | Baja todo. Los datos quedan guardados en el volumen         |
+| `yarn docker:reset`                | Baja todo y **borra la base local**                         |
+| `yarn docker:migrate`              | Aplica las migraciones pendientes                           |
+| `yarn docker:migrate:new <nombre>` | Crea una migración a partir de `schema.prisma` y la aplica  |
+| `yarn docker:prisma <comando>`     | Cualquier comando de la CLI de Prisma, ej. `migrate status` |
+
+Las migraciones corren dentro de un contenedor Linux porque en Windows con Smart App Control el
+motor de Prisma queda bloqueado ([ADR 0007](docs/adr/0007-docker-para-el-entorno-local.md)).
+
+Para cambiar usuario, contraseña o puertos, copiá `.env.example` a `.env` en la raíz y ajustá
+`DATABASE_URL` en `apps/api/.env`. Conexión por defecto desde la PC:
+`postgresql://gastos:gastos@localhost:5432/web_gastos`.
+
+## Probar la API
+
+Con la API levantada, abrí **http://localhost:3000/docs** (Swagger). Ahí están todos los
+endpoints con sus parámetros, ejemplos y posibles errores, y se pueden llamar con "Try it out":
+
+1. `POST /api/auth/sign-up/email` para crear un usuario (o `sign-in/email` si ya existe):
+
+   ```json
+   { "name": "Ana", "email": "ana@example.com", "password": "una-clave-segura" }
+   ```
+
+2. El navegador guarda la cookie de sesión y la manda sola. Las rutas con candado ya responden.
+3. `GET /api/auth/get-session` muestra el usuario logueado; `POST /api/auth/sign-out` cierra la
+   sesión.
+
+El JSON de OpenAPI está en http://localhost:3000/docs/json, por si querés importarlo en Postman o
+Insomnia. La documentación no se publica en producción.
+
+Desde la terminal, con la cookie en un archivo:
+
+```bash
+curl -c cookies.txt -H "Content-Type: application/json" \
+  -d '{"email":"ana@example.com","password":"una-clave-segura"}' \
+  http://localhost:3000/api/auth/sign-in/email
+curl -b cookies.txt http://localhost:3000/api/auth/get-session
+```
+
+## Calidad
+
+```bash
+yarn lint && yarn typecheck && yarn format:check && yarn test:coverage
+```

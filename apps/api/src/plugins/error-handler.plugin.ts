@@ -2,18 +2,11 @@ import type { FastifyError } from 'fastify'
 import fp from 'fastify-plugin'
 
 import { AppError } from '../shared/errors/app-error.ts'
+import type { ErrorResponse } from '../shared/schemas/error-response.schema.ts'
 
 const INTERNAL_SERVER_ERROR = 500
 
-interface ErrorBody {
-  error: {
-    code: string
-    message: string
-    details?: unknown
-  }
-}
-
-function errorBody(code: string, message: string, details?: unknown): ErrorBody {
+function errorBody(code: string, message: string, details?: unknown): ErrorResponse {
   return { error: { code, message, ...(details === undefined ? {} : { details }) } }
 }
 

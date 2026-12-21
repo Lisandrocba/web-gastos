@@ -44,6 +44,10 @@ Cambios en schema.prisma y nombre de la migración. "Sin cambios" si no hay.
 
 | Método | Ruta | Rol mínimo | Request | Respuestas (status + code de error) |
 
+Cada endpoint se documenta en `/docs` desde su `schema` (ver "Documentación de endpoints" en el
+`CLAUDE.md`). Indicá el tag del módulo, un summary por endpoint y ejemplos para los campos no
+obvios.
+
 ## Archivos
 
 Lista de archivos a crear o modificar, con una línea de qué hace cada uno, respetando las capas

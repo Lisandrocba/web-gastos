@@ -1,0 +1,54 @@
+# syntax=docker/dockerfile:1
+# Imagen de la API. Se construye desde la raíz del repo (necesita el monorepo completo):
+#   docker build -f apps/api/Dockerfile --target <dev|production> .
+#
+# Targets:
+#   dev         todas las dependencias y el código fuente. La usa docker-compose para la API
+#               en desarrollo y para correr la CLI de Prisma.
+#   production  solo el build y las dependencias de runtime.
+
+FROM node:24-slim AS base
+# Prisma necesita OpenSSL para conectarse a PostgreSQL.
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends openssl \
+  && apt-get clean
+ENV COREPACK_ENABLE_DOWNLOAD_PROMPT=0
+RUN corepack enable
+WORKDIR /app
+
+# Dependencias primero, para que Docker cachee esta capa mientras no cambie el lockfile.
+FROM base AS deps
+COPY package.json yarn.lock .yarnrc.yml ./
+COPY packages/shared/package.json packages/shared/
+COPY apps/api/package.json apps/api/prisma.config.ts apps/api/
+COPY apps/api/prisma apps/api/prisma
+RUN yarn install --immutable
+
+FROM deps AS dev
+COPY tsconfig.base.json ./
+COPY packages/shared packages/shared
+COPY apps/api apps/api
+RUN yarn workspace @web-gastos/shared build && yarn workspace @web-gastos/api db:generate
+ENV NODE_ENV=development
+EXPOSE 3000
+WORKDIR /app/apps/api
+CMD ["yarn", "tsx", "src/server.ts"]
+
+FROM dev AS build
+RUN yarn build
+
+FROM base AS production
+ENV NODE_ENV=production
+COPY --from=build /app/package.json /app/yarn.lock /app/.yarnrc.yml ./
+COPY --from=build /app/packages/shared/package.json packages/shared/
+COPY --from=build /app/packages/shared/dist packages/shared/dist
+COPY --from=build /app/apps/api/package.json apps/api/
+COPY --from=build /app/apps/api/dist apps/api/dist
+# El `postinstall` (prisma generate) ya corrió en el build y su resultado está en dist. Se quita
+# porque acá no está la CLI de Prisma (es dependencia de desarrollo).
+RUN npm pkg delete scripts.postinstall --prefix apps/api \
+  && YARN_ENABLE_SCRIPTS=false yarn workspaces focus --production @web-gastos/api
+USER node
+EXPOSE 3000
+WORKDIR /app/apps/api
+CMD ["node", "dist/server.js"]

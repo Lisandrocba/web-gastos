@@ -37,13 +37,21 @@ docs/adr/       Decisiones de arquitectura
 ```bash
 corepack enable          # una sola vez, para usar la versión de Yarn del repo
 yarn install
-yarn db:up               # Postgres local con Docker
-yarn dev                 # levanta la API en modo watch
+yarn db:up               # Postgres local con Docker (espera a que esté sano)
+yarn docker:migrate      # aplica las migraciones pendientes (desde un contenedor Linux)
+yarn dev                 # levanta la API en modo watch: http://localhost:3000/docs
 yarn test                # tests de todos los workspaces
 yarn test:coverage       # tests + umbrales de coverage
 yarn lint && yarn typecheck && yarn format:check
-yarn workspace @web-gastos/api db:migrate   # crea y aplica una migración de Prisma
+
+yarn docker:migrate:new <nombre>   # crea y aplica una migración nueva (queda en prisma/migrations)
+yarn docker:up           # Postgres + API en contenedor, sin Node local
+yarn docker:logs         # logs de la API en contenedor
+yarn docker:down         # baja todo; los datos quedan en el volumen
+yarn docker:reset        # baja todo y BORRA la base local
 ```
+
+Docker y sus scripts están explicados en el README y en `docs/adr/0007-docker-para-el-entorno-local.md`.
 
 Antes de dar una tarea por terminada tienen que pasar: `yarn lint`, `yarn typecheck`,
 `yarn test:coverage` y `yarn format:check`.
@@ -53,11 +61,13 @@ Antes de dar una tarea por terminada tienen que pasar: `yarn lint`, `yarn typech
 ```
 app.ts                 Arma la app (plugins + módulos). No levanta el server.
 server.ts              Carga el .env, valida variables y hace listen.
-config/                env.ts (variables validadas con Zod), database.ts, app.config.ts
+config/                env.ts (variables validadas con Zod), database.ts, app.config.ts,
+                       openapi.config.ts (sessionSecurity para documentar rutas protegidas)
 plugins/               Infraestructura transversal: prisma, auth, cors, swagger, error-handler
 hooks/                 Hooks reutilizables, ej. require-session.hook.ts
 modules/<modulo>/      Una carpeta por dominio (ver abajo)
 shared/errors/         AppError y sus subclases (NotFoundError, ForbiddenError, ...)
+shared/schemas/        Schemas Zod comunes a todos los módulos (ej. errorResponseSchema)
 shared/utils/          Funciones puras sin dependencias del dominio
 shared/types/          Tipos globales (ej. extensión de los tipos de Fastify)
 tests/<modulo>/        Tests, espejando la estructura de src
@@ -119,13 +129,67 @@ El código lo van a leer personas. Priorizar que se entienda de una pasada antes
 
 - Prefijo `/api`. Better Auth vive en `/api/auth/*` y maneja registro, login y sesión.
 - Rutas protegidas con `preHandler: requireSession`; después de eso `request.user` existe.
-- Todas las respuestas de error tienen la forma `{ error: { code, message, details? } }`.
+- Todas las respuestas de error tienen la forma `{ error: { code, message, details? } }`
+  (`errorResponseSchema` en `shared/schemas/error-response.schema.ts`).
 - Documentación OpenAPI en `/docs` (fuera de producción), generada desde los schemas Zod.
+
+### Documentación de endpoints (obligatoria)
+
+**Todo endpoint nuevo o modificado queda documentado en `/docs` en el mismo PR.** No hay un
+documento aparte: la documentación sale del `schema` de cada ruta, así que documentar es
+completar ese `schema`:
+
+- `tags`: el del módulo. Si el módulo es nuevo, sumar su tag con descripción en `TAGS` de
+  `plugins/swagger.plugin.ts`.
+- `summary` corto y, si hay reglas que no se ven en los schemas (permisos por rol, efectos), un
+  `description`.
+- `params`, `querystring` y `body` con schemas Zod. Cada campo no obvio con
+  `.meta({ description, example })`; los montos con un ejemplo en centavos.
+- `response`: la respuesta exitosa y **cada error que puede devolver** (400, 401, 403, 404, 409)
+  con `errorResponseSchema`. El `.meta({ description })` del schema es el texto de la respuesta.
+- Rutas protegidas con `requireSession`: `security: sessionSecurity` (de `config/openapi.config.ts`)
+  y `401: errorResponseSchema`.
+
+`tests/plugins/swagger.plugin.test.ts` falla si una ruta queda sin tag, sin summary, sin
+respuesta exitosa o sin `security` teniendo 401. Las rutas de Better Auth (`/api/auth/*`) se
+documentan aparte en `modules/auth/auth.openapi.ts`: si se habilita otro flujo de auth, sumarlo
+en su lista.
+
+Ejemplo:
+
+```ts
+app.get(
+  '/spaces/:spaceId/expenses',
+  {
+    preHandler: requireSession,
+    schema: {
+      tags: ['expenses'],
+      summary: 'Gastos de un espacio',
+      description: 'Cualquier miembro del espacio puede verlos.',
+      security: sessionSecurity,
+      params: spaceParamsSchema,
+      querystring: listExpensesQuerySchema,
+      response: {
+        200: expenseListResponseSchema,
+        401: errorResponseSchema,
+        403: errorResponseSchema,
+        404: errorResponseSchema,
+      },
+    },
+  },
+  controller.list,
+)
+```
+
+Para probar a mano: `yarn dev`, abrir http://localhost:3000/docs, registrarse con
+`POST /api/auth/sign-up/email` (o `sign-in/email`) y usar "Try it out" en el resto: el navegador
+guarda la cookie de sesión y la manda sola.
 
 ## Base de datos
 
-- Cambios de esquema en `apps/api/prisma/schema.prisma` + migración con `db:migrate`.
-  Nunca editar una migración ya mergeada.
+- Cambios de esquema en `apps/api/prisma/schema.prisma` + migración con
+  `yarn docker:migrate:new <nombre_en_snake_case>` (o `db:migrate` si el motor de Prisma corre en
+  la PC). Nunca escribir el SQL a mano ni editar una migración ya mergeada.
 - Tablas en `snake_case` con `@@map`, modelos en `PascalCase`.
 
 ## Tests
@@ -145,8 +209,8 @@ El código lo van a leer personas. Priorizar que se entienda de una pasada antes
 - Cada funcionalidad tiene su spec en `specs/<funcionalidad>.md` (ver `specs/_plantilla.md`).
   Se actualiza en el mismo PR que cambia el comportamiento.
 - Las decisiones técnicas que cuesta revertir van como ADR en `docs/adr/`.
-- Las HUs viven en Linear (equipo LIS). Ramas `lis-<n>-<descripcion-corta>` y el ID en el
-  título del PR. Para implementar una HU usar `/implementacion-hu <link de Linear>`.
+- Las HUs viven en Linear (equipo LIS). Ramas `lis-<n>-<descripcion-corta>` creadas desde `dev`,
+  PR contra `dev` (`main` es producción) y el ID en el título del PR. Para implementar una HU usar `/implementacion-hu <link de Linear>`.
 
 ## Entorno de desarrollo (Windows con Smart App Control)
 
@@ -154,5 +218,6 @@ Smart App Control bloquea binarios nativos sin firmar. Por eso:
 
 - Vitest 4 con Vite 7 y rollup en WebAssembly (`resolutions` en el `package.json` raíz).
 - Git por SSH, no HTTPS.
-- El motor de migraciones de Prisma (`schema-engine`) es nativo y puede quedar bloqueado:
-  ver `docs/adr/0002-prisma-como-orm.md`.
+- El motor de migraciones de Prisma (`schema-engine`) es nativo y queda bloqueado: las
+  migraciones se corren desde Docker con `yarn docker:migrate` y `yarn docker:migrate:new`
+  (ver `docs/adr/0007-docker-para-el-entorno-local.md`).

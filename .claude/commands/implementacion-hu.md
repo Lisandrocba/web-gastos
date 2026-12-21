@@ -18,8 +18,11 @@ Respondé siempre en español (Argentina). Antes de empezar, leé el `CLAUDE.md`
 3. Leé la HU con las herramientas MCP de Linear disponibles: título, descripción, criterios de
    aceptación, comentarios, sub-issues y links. Si no hay herramientas de Linear o falla el
    acceso, pedile al usuario que pegue el contenido de la HU y seguí con eso.
-4. Verificá que el árbol de git esté limpio. Creá la rama desde `main` actualizada:
-   `lis-<n>-<descripcion-corta-en-kebab-case>`. Si ya existe, preguntá si seguir en ella.
+4. Verificá que el árbol de git esté limpio. Creá la rama desde `dev` actualizada
+   (`git fetch && git switch dev && git pull`): `lis-<n>-<descripcion-corta-en-kebab-case>`.
+   Si ya existe, preguntá si seguir en ella. `main` es producción: nunca partir de ahí.
+5. Si la HU toca la base, verificá que Postgres esté arriba (`yarn db:up`) y las migraciones al
+   día (`yarn docker:migrate`).
 
 ## Paso 1. Plan (agente `planificador-hu`)
 
@@ -53,9 +56,13 @@ Respondé siempre en español (Argentina). Antes de empezar, leé el `CLAUDE.md`
 1. Corré vos mismo `yarn lint`, `yarn typecheck`, `yarn format:check` y `yarn test:coverage`
    para confirmar que todo pasa.
 2. Verificá que la spec de la funcionalidad en `specs/` quedó actualizada.
-3. Mostrale al usuario:
+3. Verificá que cada endpoint nuevo o modificado aparece en `/docs` con tag, summary, ejemplos,
+   errores y candado si requiere sesión (lo valida `tests/plugins/swagger.plugin.test.ts`, pero
+   revisá también que las descripciones se entiendan).
+4. Mostrale al usuario:
    - Qué se implementó, criterio de aceptación por criterio.
    - Coverage global y de los services tocados.
    - Decisiones tomadas y cualquier cosa que haya quedado fuera.
    - Un mensaje de commit propuesto: `LIS-<n>: <descripción en español>`.
-4. Preguntá si querés hacer commit, push y abrir el PR. No hagas push ni abras el PR sin su OK.
+5. Preguntá si querés hacer commit, push y abrir el PR contra `dev`. No hagas push ni abras el PR
+   sin su OK.

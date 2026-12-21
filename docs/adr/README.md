@@ -12,3 +12,4 @@ si la decisión cambia, se escribe uno nuevo que lo reemplaza.
 | [0004](0004-validacion-con-zod.md)             | Validación de requests con Zod | Aceptada |
 | [0005](0005-estructura-modular-del-back.md)    | Estructura modular del back    | Aceptada |
 | [0006](0006-testing-y-coverage.md)             | Testing y umbrales de coverage | Aceptada |
+| [0007](0007-docker-para-el-entorno-local.md)   | Docker para el entorno local   | Aceptada |

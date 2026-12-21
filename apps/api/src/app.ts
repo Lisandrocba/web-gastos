@@ -37,11 +37,12 @@ export async function buildApp({
 
   await app.register(errorHandlerPlugin)
   await app.register(corsPlugin, { env })
+  await app.register(prismaPlugin, { prisma })
+  await app.register(authPlugin, { env })
+  // Va antes de los módulos para que registre sus rutas, y después de auth porque las documenta.
   if (env.NODE_ENV !== 'production') {
     await app.register(swaggerPlugin)
   }
-  await app.register(prismaPlugin, { prisma })
-  await app.register(authPlugin, { env })
 
   await app.register(authModule, { prefix: appConfig.apiPrefix, baseUrl: env.BETTER_AUTH_URL })
   await app.register(healthModule, { prefix: appConfig.apiPrefix })
