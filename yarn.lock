@@ -1613,6 +1613,7 @@ __metadata:
     pino-pretty: "npm:^13.2.0"
     prisma: "npm:~7.10.1"
     tsx: "npm:^4.23.16"
+    typescript: "npm:~6.0.3"
     vitest: "npm:^4.1.12"
     zod: "npm:^4.6.7"
   languageName: unknown
@@ -1623,6 +1624,7 @@ __metadata:
   resolution: "@web-gastos/shared@workspace:packages/shared"
   dependencies:
     "@vitest/coverage-v8": "npm:^4.1.12"
+    typescript: "npm:~6.0.3"
     vitest: "npm:^4.1.12"
   languageName: unknown
   linkType: soft

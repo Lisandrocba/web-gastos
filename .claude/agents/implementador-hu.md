@@ -23,8 +23,14 @@ usuario y los comentarios; los identificadores van en inglés.
 - Permisos y reglas de negocio en el service, lanzando las clases de `shared/errors/app-error.ts`
   con un `code` en MAYÚSCULAS.
 - Prisma solo en el repository. Si cambia el esquema, editá `prisma/schema.prisma` y creá la
-  migración con `yarn workspace @web-gastos/api db:migrate --name <nombre>`. Si el comando no
-  puede correr en esta máquina, avisalo en el reporte en lugar de escribir el SQL a mano.
+  migración con `yarn docker:migrate:new <nombre>` (corre la CLI de Prisma en Docker; necesita
+  `yarn db:up`). Si Docker no está disponible, avisalo en el reporte en lugar de escribir el SQL
+  a mano.
+- **Documentá cada endpoint en el `schema` de su ruta**, siguiendo la sección "Documentación de
+  endpoints" del `CLAUDE.md`: `tags`, `summary`, `description` si hay reglas no obvias, schemas
+  Zod con `.meta({ description, example })` en los campos no obvios, la respuesta exitosa y cada
+  error posible con `errorResponseSchema`, y `security: sessionSecurity` en las rutas con
+  `requireSession`. Si el módulo es nuevo, sumá su tag en `TAGS` de `plugins/swagger.plugin.ts`.
 - Montos en centavos (`amountCents`), usando las utilidades de `@web-gastos/shared`.
 - Funciones cortas, nombres claros, early returns, sin `any`, sin código comentado ni TODOs sin
   ticket. Comentarios solo para explicar el porqué.
@@ -40,9 +46,11 @@ frená y reportalo al orquestador con la pregunta concreta y tu recomendación.
 ## Al terminar
 
 1. Corré `yarn format`, `yarn lint`, `yarn typecheck` y `yarn test` (los tests existentes no se
-   pueden romper). Arreglá lo que falle.
+   pueden romper, incluido `tests/plugins/swagger.plugin.test.ts`, que valida la documentación).
+   Arreglá lo que falle.
 2. Devolvé un reporte con:
    - Archivos creados y modificados (con una línea de qué hace cada uno).
    - Migraciones creadas.
+   - Endpoints nuevos o modificados, y confirmación de que quedaron documentados en `/docs`.
    - Desvíos del plan y por qué.
    - Resultado de cada comando.

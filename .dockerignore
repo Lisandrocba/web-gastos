@@ -1,0 +1,16 @@
+# Lo que no entra al contexto de build de Docker
+**/node_modules
+**/dist
+**/coverage
+**/*.tsbuildinfo
+apps/api/src/generated
+**/.env
+**/.env.*
+!**/.env.example
+.git
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+.claude
+docs
+specs
