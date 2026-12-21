@@ -14,12 +14,17 @@ Qué problema resuelve y para quién, en dos o tres oraciones.
 
 ## Criterios de aceptación
 
-- [ ] Dado ..., cuando ..., entonces ...
+- [ ] (LIS-XX) Dado ..., cuando ..., entonces ...
 
 ## API
 
-| Método | Ruta | Rol mínimo | Descripción |
-| ------ | ---- | ---------- | ----------- |
+| Método | Ruta | Rol mínimo | Request | Respuesta exitosa |
+| ------ | ---- | ---------- | ------- | ----------------- |
+
+### Errores
+
+| Endpoint | Status | Code | Cuándo |
+| -------- | ------ | ---- | ------ |
 
 ## Modelo de datos
 
@@ -28,6 +33,10 @@ Modelos y campos nuevos o cambiados.
 ## Fuera de alcance
 
 Lo que explícitamente no incluye esta funcionalidad.
+
+## Dudas abiertas
+
+Preguntas pendientes de respuesta. Tiene que estar vacía para aprobar la spec.
 
 ## Decisiones
 

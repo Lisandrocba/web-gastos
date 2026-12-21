@@ -210,9 +210,19 @@ guarda la cookie de sesión y la manda sola.
 
 - Cada funcionalidad tiene su spec en `specs/<funcionalidad>.md` (ver `specs/_plantilla.md`).
   Se actualiza en el mismo PR que cambia el comportamiento.
+- **Spec primero**: antes de escribir código para una HU, la spec se redacta o actualiza a partir
+  de la HU y el usuario la aprueba. El código y los tests se escriben contra ella.
 - Las decisiones técnicas que cuesta revertir van como ADR en `docs/adr/`.
 - Las HUs viven en Linear (equipo LIS). Ramas `lis-<n>-<descripcion-corta>` creadas desde `dev`,
-  PR contra `dev` (`main` es producción) y el ID en el título del PR. Para implementar una HU usar `/implementacion-hu <link de Linear>`.
+  PR contra `dev` (`main` es producción) y el ID en el título del PR. Para implementar una HU usar
+  `/implementacion-hu <link de Linear>`.
+- Estados en Linear: `In Progress` al empezar la HU, `In Review` cuando la rama está pusheada y el
+  PR listo (con un comentario que enlaza PR y spec), `Done` al mergear en `dev`. Los dos primeros
+  los mueve `/implementacion-hu`; `Done` lo mueve la integración GitHub ↔ Linear. Solo se mueve
+  hacia adelante: si la integración ya la adelantó, no se toca.
+- El MCP de Linear (`https://mcp.linear.app/mcp`) tiene que estar conectado en Claude Code. Si
+  `claude mcp list` no lo muestra: `claude mcp add --transport http linear https://mcp.linear.app/mcp`
+  y después `/mcp` para autenticarse con la cuenta de Linear.
 
 ## Entorno de desarrollo (Windows con Smart App Control)
 
