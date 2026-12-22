@@ -115,6 +115,9 @@ Ninguna.
 
 ## Decisiones
 
+- LIS-11: los montos son enteros en la unidad menor de la moneda, con la escala implícita por
+  moneda y sin guardar una escala por monto (ver
+  [ADR 0010](../docs/adr/0010-montos-como-enteros-en-unidades-menores.md)).
 - LIS-11: no se agregan montos a ninguna tabla en esta HU.
 - LIS-11: el esquema se exporta desde `@web-gastos/shared` y la API lo usa (test de ruta con 400
   y contrato en OpenAPI). El criterio de la HU "se usa desde web" queda pendiente para la HU que
