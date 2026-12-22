@@ -248,7 +248,7 @@ Ninguna.
   componentes de millo-ui 1.1.0 usan Inter (400, 500 y 600); Roboto es la fuente de texto de los
   tokens (400 y 700) pero ningún componente la usa todavía: el navegador solo descarga una fuente
   cuando hay texto que la usa, así que declararla no agrega descargas.
-- LIS-12: los agentes de `/implementacion-hu` no se tocan: el front tiene su propio comando,
+- LIS-12: los agentes de `/implementar-hu-back` no se tocan: el front tiene su propio comando,
   `/implementar-hu-front`, con sus agentes.
 - LIS-12: la imagen Docker de la API compila solo su workspace
   (`yarn workspace @web-gastos/api build`) y no el `build` de la raíz, porque ese ahora también

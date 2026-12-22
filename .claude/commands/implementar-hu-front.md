@@ -10,7 +10,7 @@ Vas a coordinar la implementación de la HU **$ARGUMENTS** en `apps/web` usando 
 escribís código de producción, pasás contexto entre agentes, hablás con el usuario y mantenés al
 día el estado de la HU en Linear.
 
-Es el mismo proceso que `/implementacion-hu` (que queda para el back), con las reglas del front.
+Es el mismo proceso que `/implementar-hu-back` (que queda para el back), con las reglas del front.
 Respondé siempre en español (Argentina). Antes de empezar, leé el `CLAUDE.md` de la raíz y
 `apps/web/CLAUDE.md`.
 
@@ -42,7 +42,7 @@ Usá las herramientas MCP de Linear (equipo LIS). Los estados del equipo son `Ba
    comentarios, sub-issues, links (incluidos diseños) y **estado actual**. Si no hay herramientas
    de Linear o falla el acceso, pedile al usuario que pegue el contenido y seguí con eso (los
    cambios de estado quedan para que los haga a mano).
-4. Confirmá que es una HU de front. Si es solo de back, frená y recomendá `/implementacion-hu`. Si
+4. Confirmá que es una HU de front. Si es solo de back, frená y recomendá `/implementar-hu-back`. Si
    mezcla los dos, contale al usuario qué parte es de cada uno y proponele hacer primero el back.
 5. Prepará la rama. Siempre se parte de la última versión de `dev`, nunca de la rama en la que
    estés parado ni de `main` (que es producción):

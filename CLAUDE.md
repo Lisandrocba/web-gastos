@@ -29,7 +29,7 @@ packages/
   shared/       Constantes, tipos y utilidades que usan el front y el back
 specs/          Una spec en markdown por funcionalidad
 docs/adr/       Decisiones de arquitectura
-.claude/        Comandos /implementacion-hu (back) y /implementar-hu-front (front), con sus agentes
+.claude/        Comandos /implementar-hu-back (back) y /implementar-hu-front (front), con sus agentes
 ```
 
 ## Comandos
@@ -242,7 +242,7 @@ Los tests del front siguen otras reglas (viven en `__test__/`, junto a lo que pr
 - Las decisiones técnicas que cuesta revertir van como ADR en `docs/adr/`.
 - Las HUs viven en Linear (equipo LIS). Ramas `lis-<n>-<descripcion-corta>` creadas desde `dev`,
   PR contra `dev` (`main` es producción) y el ID en el título del PR. Para implementar una HU usar
-  `/implementacion-hu <link de Linear>` (back) o `/implementar-hu-front <link de Linear>` (front).
+  `/implementar-hu-back <link de Linear>` (back) o `/implementar-hu-front <link de Linear>` (front).
 - Estados en Linear: `In Progress` al empezar la HU, `In Review` cuando la rama está pusheada y el
   PR listo (con un comentario que enlaza PR y spec), `Done` al mergear en `dev`. Los dos primeros
   los mueven esos comandos; `Done` lo mueve la integración GitHub ↔ Linear. Solo se mueve
