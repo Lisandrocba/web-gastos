@@ -29,7 +29,7 @@ packages/
   shared/       Constantes, tipos y utilidades que usan el front y el back
 specs/          Una spec en markdown por funcionalidad
 docs/adr/       Decisiones de arquitectura
-.claude/        Comando /implementacion-hu y sus agentes
+.claude/        Comandos /implementar-hu-back (back) y /implementar-hu-front (front), con sus agentes
 ```
 
 ## Comandos
@@ -104,37 +104,10 @@ archivos de un módulo se crean cuando hacen falta, no antes.
 - Las dependencias van en un solo sentido: routes → controller → service → repository.
 - Los módulos se hablan a través de sus services, nunca leyendo el repository de otro módulo.
 
-## Front: estructura de `apps/web/src`
+## Front: `apps/web`
 
-```
-main.tsx            Punto de entrada: fuentes, estilos de millo-ui, QueryClient, router y render.
-                     Sin lógica.
-app/                 Armado de la app: App.tsx, AppProviders.tsx (tema + Query), router.tsx,
-                     query-client.ts
-pages/               Una página por ruta (HomePage.tsx). Arma la pantalla; si crece, pasa a
-                     pages/<pagina>/ con sus piezas.
-features/<dominio>/  Lo de un dominio que usan varias páginas: componentes, hooks de TanStack
-                     Query y llamadas a la API (spaces, expenses). Se crea con la primera HU que
-                     lo necesite.
-shared/              Componentes, hooks y utilidades del front sin dominio. Se crea cuando
-                     aparece el segundo uso.
-tests/               Tests, espejando src (tests/pages/HomePage.test.tsx) + helpers/ y setup.ts
-```
-
-- Componentes de React en archivos `PascalCase.tsx` con el mismo nombre que el componente
-  (`HomePage.tsx` exporta `HomePage`), exports con nombre (sin `default`). El resto de los
-  archivos en `kebab-case.ts`, como en la API.
-- La UI se arma con componentes de millo-ui. Antes de escribir CSS propio, buscar el componente o
-  el token; el CSS propio usa las custom properties de millo-ui, nunca valores fijos.
-- Textos para el usuario en español; montos siempre con `formatMoney` de `@web-gastos/shared`.
-- Las dependencias se pasan por props o providers (como las fábricas del back): `App` recibe el
-  router y el `QueryClient` para que los tests usen los suyos.
-- Nada de llamadas a la API desde componentes de página sin pasar por TanStack Query (lo detalla
-  LIS-13).
-- Toda la app queda dentro de `<ThemeSystem theme="system">` (ver `app/AppProviders.tsx`) y del
-  `QueryClientProvider` de TanStack Query, armados una sola vez en `main.tsx`.
-- Ruteo con TanStack Router, con las rutas declaradas en código (sin generador de rutas por
-  archivos): ver `app/router.tsx`.
+La estructura de carpetas, las capas, las convenciones y las reglas de tests del front están en
+[`apps/web/CLAUDE.md`](apps/web/CLAUDE.md). **Leerlo antes de tocar `apps/web`.**
 
 ## Reglas de código
 
@@ -257,18 +230,8 @@ guarda la cookie de sesión y la manda sola.
 - Estructura Arrange / Act / Assert separada por líneas en blanco.
 - **Coverage mínimo: 80 % global y 90 % en `*.service.ts`.** El build de tests falla si no llega.
 
-### Tests del front
-
-- Viven en `apps/web/src/tests/`, espejando `src` (`tests/pages/HomePage.test.tsx`), más
-  `tests/helpers/` (ej. `render-app.tsx`) y `tests/setup.ts`.
-- Vitest + jsdom + Testing Library + `@testing-library/jest-dom`, con imports explícitos de
-  `vitest` (sin globals). Se busca por rol y texto visible
-  (`getByRole('heading', { name: ... })`), nunca por clases ni estructura del DOM.
-- Las páginas se prueban con `renderApp(path)` (la app completa, con un router en memoria y un
-  `QueryClient` propios).
-- Mismos nombres en español y Arrange / Act / Assert que el back.
-- **Coverage: 80 % global**, sin services (la web no tiene): no aplica el umbral del 90 %.
-  `main.tsx` queda afuera del cálculo (sin lógica, es el punto de entrada).
+Los tests del front siguen otras reglas (viven en `__test__/`, junto a lo que prueban): ver
+[`apps/web/CLAUDE.md`](apps/web/CLAUDE.md).
 
 ## Specs, ADRs y Linear
 
@@ -279,10 +242,10 @@ guarda la cookie de sesión y la manda sola.
 - Las decisiones técnicas que cuesta revertir van como ADR en `docs/adr/`.
 - Las HUs viven en Linear (equipo LIS). Ramas `lis-<n>-<descripcion-corta>` creadas desde `dev`,
   PR contra `dev` (`main` es producción) y el ID en el título del PR. Para implementar una HU usar
-  `/implementacion-hu <link de Linear>`.
+  `/implementar-hu-back <link de Linear>` (back) o `/implementar-hu-front <link de Linear>` (front).
 - Estados en Linear: `In Progress` al empezar la HU, `In Review` cuando la rama está pusheada y el
   PR listo (con un comentario que enlaza PR y spec), `Done` al mergear en `dev`. Los dos primeros
-  los mueve `/implementacion-hu`; `Done` lo mueve la integración GitHub ↔ Linear. Solo se mueve
+  los mueven esos comandos; `Done` lo mueve la integración GitHub ↔ Linear. Solo se mueve
   hacia adelante: si la integración ya la adelantó, no se toca.
 - El MCP de Linear (`https://mcp.linear.app/mcp`) tiene que estar conectado en Claude Code. Si
   `claude mcp list` no lo muestra: `claude mcp add --transport http linear https://mcp.linear.app/mcp`

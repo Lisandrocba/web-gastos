@@ -16,6 +16,13 @@ Qué problema resuelve y para quién, en dos o tres oraciones.
 
 - [ ] (LIS-XX) Dado ..., cuando ..., entonces ...
 
+## Pantallas
+
+Solo si la funcionalidad tiene front. Textos exactos y qué cambia en mobile.
+
+| Ruta | Qué muestra | Cargando | Vacío | Error |
+| ---- | ----------- | -------- | ----- | ----- |
+
 ## API
 
 | Método | Ruta | Rol mínimo | Request | Respuesta exitosa |

@@ -1,9 +1,9 @@
 ---
-description: Implementa una HU de Linear con tres agentes (planificador, implementador y tester), partiendo de una spec aprobada
+description: Implementa una HU de back (apps/api) de Linear con tres agentes (planificador, implementador y tester), partiendo de una spec aprobada
 argument-hint: <link o ID de la HU en Linear, ej. https://linear.app/.../issue/LIS-12/...>
 ---
 
-# Implementación de HU
+# Implementación de HU de back
 
 Vas a coordinar la implementación de la HU **$ARGUMENTS** usando tres subagentes:
 `planificador-hu`, `implementador-hu` y `tester-hu`. Vos sos el orquestador: no escribís código
@@ -64,7 +64,7 @@ una rama o un PR con el ID de la HU):
 5. Si la HU toca la base, verificá que Postgres esté arriba (`yarn db:up`) y las migraciones al
    día (`yarn docker:migrate`).
 6. Mové la HU a `In Progress` (siguiendo las reglas de arriba) y dejá un comentario corto:
-   "Empezada con `/implementacion-hu` en la rama `lis-<n>-...`. Primero se arma la spec."
+   "Empezada con `/implementar-hu-back` en la rama `lis-<n>-...`. Primero se arma la spec."
 
 ## Paso 1. Spec y plan (agente `planificador-hu`)
 

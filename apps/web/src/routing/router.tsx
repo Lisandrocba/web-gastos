@@ -1,8 +1,8 @@
 import type { RouterHistory } from '@tanstack/react-router'
 import { Outlet, createRootRoute, createRoute, createRouter } from '@tanstack/react-router'
 
-import { HomePage } from '../pages/HomePage.tsx'
-import { NotFoundPage } from '../pages/NotFoundPage.tsx'
+import { HomePage } from '../pages/HomePage/index.ts'
+import { NotFoundPage } from '../pages/NotFoundPage/index.ts'
 
 const rootRoute = createRootRoute({
   component: Outlet,

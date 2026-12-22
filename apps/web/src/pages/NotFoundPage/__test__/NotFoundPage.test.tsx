@@ -1,7 +1,7 @@
 import { fireEvent, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
-import { renderApp } from '../helpers/render-app.tsx'
+import { renderApp } from '../../../mocks/index.ts'
 
 describe('NotFoundPage', () => {
   it('muestra "Página no encontrada" y su texto en una ruta inexistente', async () => {

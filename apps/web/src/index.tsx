@@ -8,9 +8,9 @@ import 'millo-ui/style.css'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 
-import { App } from './app/App.tsx'
-import { createQueryClient } from './app/query-client.ts'
-import { createAppRouter } from './app/router.tsx'
+import { App } from './App.tsx'
+import { createAppRouter } from './routing/index.ts'
+import { createQueryClient } from './utils/createQueryClient/index.ts'
 
 const ROOT_ELEMENT_ID = 'root'
 

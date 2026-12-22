@@ -1,9 +1,9 @@
 import { createMemoryHistory } from '@tanstack/react-router'
 import { render } from '@testing-library/react'
 
-import { App } from '../../app/App.tsx'
-import { createQueryClient } from '../../app/query-client.ts'
-import { createAppRouter } from '../../app/router.tsx'
+import { App } from '../App.tsx'
+import { createAppRouter } from '../routing/index.ts'
+import { createQueryClient } from '../utils/createQueryClient/index.ts'
 
 /**
  * Renderiza la app completa (router en memoria + `QueryClient` propio) en la ruta indicada.
