@@ -18,3 +18,4 @@ si la decisión cambia, se escribe uno nuevo que lo reemplaza.
 | [0010](0010-montos-como-enteros-en-unidades-menores.md) | Montos como enteros en unidades menores       | Aceptada |
 | [0011](0011-stack-del-front.md)                         | Stack del front                               | Aceptada |
 | [0012](0012-estructura-del-front.md)                    | Estructura del front y ubicación de sus tests | Aceptada |
+| [0013](0013-donde-viven-los-componentes-de-ui.md)       | Dónde viven los componentes de UI             | Aceptada |

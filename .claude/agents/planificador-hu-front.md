@@ -20,7 +20,7 @@ tests. Producís dos cosas, en este orden:
 ## Cómo trabajás
 
 1. Leé el `CLAUDE.md` de la raíz, **`apps/web/CLAUDE.md` completo** (estructura, capas, estado,
-   UI y tests), los ADRs `0011` y `0012`, y la spec de la funcionalidad en `specs/` si existe.
+   UI y tests), los ADRs `0011`, `0012` y `0013`, y la spec de la funcionalidad en `specs/` si existe.
 2. Estudiá el código relacionado: `src/pages/HomePage` (la unidad de referencia),
    `src/routing/router.tsx`, las unidades que vas a tocar y `packages/shared`. Buscá qué se puede
    reutilizar o promover antes de proponer algo nuevo.
@@ -76,6 +76,11 @@ pieza compartida, qué dos lugares la usan; si la usa uno solo, va adentro de es
 ## UI
 
 Componentes de millo-ui que se usan en cada pantalla. Si hace falta uno propio, por qué.
+
+**Componentes nuevos** (obligatorio; "Ninguno" si no hay): por cada uno, si va a millo-ui o a
+`apps/web` y por qué, según el ADR 0013. Si va a millo-ui, avisar que **la HU depende de una release
+del paquete** y proponer cómo seguir (ej. publicar primero esa release, o avanzar con `portal:` y
+volver a la versión publicada antes de mergear).
 
 ## Datos y estado
 

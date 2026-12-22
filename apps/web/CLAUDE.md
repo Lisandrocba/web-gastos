@@ -135,8 +135,16 @@ plan. No se agregan "por las dudas".
 ## UI
 
 - Se arma con **millo-ui**. Antes de crear un componente o escribir CSS, buscar si ya existe el
-  componente, la prop o el token. El CSS propio usa las custom properties de millo-ui, nunca
-  valores fijos.
+  componente, la prop o el token.
+- **Prohibido escribir un valor literal** de color, tamaño de fuente, peso, interlineado, radio,
+  sombra o espaciado: siempre la custom property correspondiente (`--color-*`, `--font-size-*`,
+  `--font-weight-*`, `--line-height-*`, `--border-radius-*`, `--shadow-*`, `--spacing-*`). También
+  hay tokens `--opacity-*` y `--duration-*`.
+- **Prohibido un `<button>`, `<input>`, `<select>`, `<textarea>` o `<dialog>` nativo**: va el
+  componente de millo-ui. Todavía no hay uno para `<textarea>`: si una HU lo necesita, primero se
+  agrega a millo-ui.
+- El tema claro/oscuro lo resuelve `ThemeSystem` con el CSS `[data-theme=dark]` del paquete: no se
+  duplican componentes ni se agrega una prop de tema.
 - Las tablas usan TanStack Table estilada con millo-ui; en mobile se muestran como lista de
   tarjetas. (TanStack Table se instala con la primera tabla.)
 - Toda pantalla con datos resuelve sus cuatro estados: cargando, vacío, error y con datos.
@@ -146,6 +154,47 @@ plan. No se agregan "por las dudas".
   Zod del mismo paquete.
 - Ocultar o deshabilitar acciones según el rol es comodidad, no seguridad: el permiso lo valida la
   API.
+
+### Componentes de millo-ui
+
+Inventario **cerrado** de la versión 1.1.0: son estos 15 y ninguno más. Si se actualiza el paquete,
+se actualiza esta tabla en el mismo PR.
+
+| Componente                                 | Variantes                                                                                                                                         |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Alert`                                    | `default`, `accent`, `success`, `warning`, `danger`                                                                                               |
+| `Button`                                   | `primary`, `secondary`, `tertiary`, `outline`, `ghost`, `danger`, `dangerSoft` · tamaños `sm`, `md`, `lg` · props `iconOnly`, `icon`, `iconRight` |
+| `Card` (+ `CardFooter`)                    | `basic`, `basicImg`, `side`, `item`, `basicFull`, `itemFull` · `CardFooter`: `link`, `cta`, `support`, `text`                                     |
+| `Checkbox`                                 | `primary`, `secondary`                                                                                                                            |
+| `Icon`                                     | Ver "Iconos"                                                                                                                                      |
+| `Input`                                    | `primary`, `secondary`                                                                                                                            |
+| `InputGroup` (+ `InputAffix`)              | —                                                                                                                                                 |
+| `Modal` (+ `ModalFooter`)                  | tamaños `xs`, `sm`, `md`, `lg`, `cover`, `full`                                                                                                   |
+| `RadioButton`                              | `primary`, `secondary`                                                                                                                            |
+| `Select` (+ `SelectItem`, `SelectSection`) | `primary`, `secondary`                                                                                                                            |
+| `Spinner`                                  | colores `accent`, `current`, `success`, `warning`, `danger`                                                                                       |
+| `Switch`                                   | tamaños `sm`, `md`, `lg`                                                                                                                          |
+| `Text`                                     | `h1` a `h6`, `bodyBase`, `bodyBaseMedium`, `bodySm`, `bodySmMedium`, `bodyXs`, `bodyXsMedium`                                                     |
+| `ThemeSystem`                              | —                                                                                                                                                 |
+| `Toaster`                                  | posiciones `bottom-left`, `bottom-center`, `bottom-right`                                                                                         |
+
+### Iconos
+
+Hay solo 9: `arrow-left`, `envelope`, `envelope-open-xmark`, `eye`, `eye-slash`, `globe`,
+`person-plus`, `plus`, `trash-bin`. Si hace falta otro, se agrega a millo-ui: no se dibuja un SVG
+suelto en la app.
+
+### Componente nuevo: ¿millo-ui o `apps/web`?
+
+- **A millo-ui** si sirve en cualquier app: Divider, Progress, Badge/Chip, Avatar, Link, Breadcrumb,
+  primitivas de tabla, iconos.
+- **A `src/components`** si sabe algo del dominio de Web Gastos: AppShell, Sidebar, NavItem, Topbar,
+  MetricCard, MovementRow, DataTable (envuelve TanStack Table).
+- **Regla de las tres veces:** nace en `apps/web` y se promueve a millo-ui recién cuando aparece por
+  tercera vez.
+
+El porqué y cómo iterar contra el repo local de millo-ui están en el
+[ADR 0013](../../docs/adr/0013-donde-viven-los-componentes-de-ui.md).
 
 ## Código legible
 

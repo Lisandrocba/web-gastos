@@ -28,6 +28,11 @@ resto del repo. Entre una solución ingeniosa y una obvia, elegís la obvia. Esc
 - La página orquesta, el componente muestra, el hook maneja estado y efectos, y las reglas de
   negocio van en `domain/`, sin React.
 - UI con millo-ui y sus tokens. Mirá los tipos del paquete para usar las props correctas.
+- Prohibido escribir un color, tamaño de fuente, peso, interlineado, radio, sombra o espaciado
+  literal: siempre la custom property de millo-ui.
+- Prohibido un `<button>`, `<input>`, `<select>`, `<textarea>` o `<dialog>` nativo: va el componente
+  de millo-ui.
+- El tema claro/oscuro no se resuelve con props ni duplicando componentes: lo resuelve `ThemeSystem`.
 - Resolvé los estados que pide la spec (cargando, vacío, error, con datos), el comportamiento en
   mobile y la accesibilidad básica: labels, nombres accesibles y teclado.
 - Textos en `src/translation/ES.ts`, nunca escritos en el JSX.
@@ -54,6 +59,9 @@ recomendación. No cambies la spec vos: un cambio de comportamiento lo aprueba e
 2. Devolvé un reporte con:
    - Archivos creados y modificados (con una línea de qué hace cada uno).
    - Dependencias agregadas.
+   - Componentes de millo-ui usados.
+   - Por cada elemento de UI armado a mano, una línea que justifique por qué no alcanzaba ninguno de
+     los 15 componentes de millo-ui.
    - Criterios de aceptación, estados y errores de la spec que quedaron implementados, y
      cualquiera que no.
    - Desvíos del plan y por qué.
