@@ -24,7 +24,9 @@ yarn docker:migrate                       # crea las tablas
 
 ```bash
 yarn db:up        # si Postgres no está arriba
-yarn dev          # API con recarga al guardar en http://localhost:3000
+yarn dev          # API (http://localhost:3000, recarga al guardar) y web (http://localhost:5173)
+yarn dev:api      # solo la API
+yarn dev:web      # solo la web
 ```
 
 Sin Node en la PC, o para probar la imagen: `yarn docker:up` levanta Postgres y la API en

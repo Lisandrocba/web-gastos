@@ -11,7 +11,9 @@
     "node": ">=24"
   },
   "scripts": {
-    "dev": "yarn workspace @web-gastos/shared build && yarn workspace @web-gastos/api dev",
+    "dev": "yarn workspace @web-gastos/shared build && yarn workspaces foreach -Apiv run dev",
+    "dev:api": "yarn workspace @web-gastos/shared build && yarn workspace @web-gastos/api dev",
+    "dev:web": "yarn workspace @web-gastos/shared build && yarn workspace @web-gastos/web dev",
     "build": "yarn workspaces foreach -Apt run build",
     "typecheck": "yarn workspace @web-gastos/shared build && yarn workspaces foreach -Ap run typecheck",
     "lint": "yarn workspace @web-gastos/shared build && eslint .",
@@ -36,6 +38,8 @@
     "@types/node": "^24.0.0",
     "eslint": "^10.17.0",
     "eslint-config-prettier": "^10.2.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-react-refresh": "^0.5.8",
     "globals": "^17.15.0",
     "prettier": "^3.10.3",
     "typescript": "~6.0.3",
