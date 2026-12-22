@@ -14,7 +14,7 @@ Responder y documentar siempre en **español (Argentina)**.
 | Base de datos | PostgreSQL + Prisma 7                                                      |
 | Auth          | Better Auth (email/contraseña + Google)                                    |
 | Tests         | Vitest + coverage v8                                                       |
-| Front         | React 19 + Vite + TypeScript + millo-ui + TanStack Query/Table (pendiente) |
+| Front         | React 19 + Vite + TypeScript + millo-ui + TanStack Query + TanStack Router |
 
 Las decisiones y su porqué están en [`docs/adr/`](docs/adr/). Las especificaciones funcionales,
 en [`specs/`](specs/).
@@ -24,7 +24,7 @@ en [`specs/`](specs/).
 ```
 apps/
   api/          Back (Fastify)
-  web/          Front (todavía sin inicializar)
+  web/          Front (Vite + React)
 packages/
   shared/       Constantes, tipos y utilidades que usan el front y el back
 specs/          Una spec en markdown por funcionalidad
@@ -39,7 +39,10 @@ corepack enable          # una sola vez, para usar la versión de Yarn del repo
 yarn install
 yarn db:up               # Postgres local con Docker (espera a que esté sano)
 yarn docker:migrate      # aplica las migraciones pendientes en web_gastos y web_gastos_test
-yarn dev                 # levanta la API en modo watch: http://localhost:3000/docs
+yarn dev                 # levanta la API (http://localhost:3000/docs) y la web
+                         # (http://localhost:5173) juntas, con los logs de las dos prefijados
+yarn dev:api             # levanta solo la API
+yarn dev:web             # levanta solo la web
 yarn test                # tests de todos los workspaces (necesita Postgres arriba, ver "Tests")
 yarn test:coverage       # tests + umbrales de coverage
 yarn lint && yarn typecheck && yarn format:check
@@ -100,6 +103,38 @@ archivos de un módulo se crean cuando hacen falta, no antes.
   `createSpacesService({ spacesRepository })`. Así los tests pasan dobles sin magia.
 - Las dependencias van en un solo sentido: routes → controller → service → repository.
 - Los módulos se hablan a través de sus services, nunca leyendo el repository de otro módulo.
+
+## Front: estructura de `apps/web/src`
+
+```
+main.tsx            Punto de entrada: fuentes, estilos de millo-ui, QueryClient, router y render.
+                     Sin lógica.
+app/                 Armado de la app: App.tsx, AppProviders.tsx (tema + Query), router.tsx,
+                     query-client.ts
+pages/               Una página por ruta (HomePage.tsx). Arma la pantalla; si crece, pasa a
+                     pages/<pagina>/ con sus piezas.
+features/<dominio>/  Lo de un dominio que usan varias páginas: componentes, hooks de TanStack
+                     Query y llamadas a la API (spaces, expenses). Se crea con la primera HU que
+                     lo necesite.
+shared/              Componentes, hooks y utilidades del front sin dominio. Se crea cuando
+                     aparece el segundo uso.
+tests/               Tests, espejando src (tests/pages/HomePage.test.tsx) + helpers/ y setup.ts
+```
+
+- Componentes de React en archivos `PascalCase.tsx` con el mismo nombre que el componente
+  (`HomePage.tsx` exporta `HomePage`), exports con nombre (sin `default`). El resto de los
+  archivos en `kebab-case.ts`, como en la API.
+- La UI se arma con componentes de millo-ui. Antes de escribir CSS propio, buscar el componente o
+  el token; el CSS propio usa las custom properties de millo-ui, nunca valores fijos.
+- Textos para el usuario en español; montos siempre con `formatMoney` de `@web-gastos/shared`.
+- Las dependencias se pasan por props o providers (como las fábricas del back): `App` recibe el
+  router y el `QueryClient` para que los tests usen los suyos.
+- Nada de llamadas a la API desde componentes de página sin pasar por TanStack Query (lo detalla
+  LIS-13).
+- Toda la app queda dentro de `<ThemeSystem theme="system">` (ver `app/AppProviders.tsx`) y del
+  `QueryClientProvider` de TanStack Query, armados una sola vez en `main.tsx`.
+- Ruteo con TanStack Router, con las rutas declaradas en código (sin generador de rutas por
+  archivos): ver `app/router.tsx`.
 
 ## Reglas de código
 
@@ -221,6 +256,19 @@ guarda la cookie de sesión y la manda sola.
 - Nombres de tests en español, describiendo comportamiento: `'responde 403 si el usuario es lector'`.
 - Estructura Arrange / Act / Assert separada por líneas en blanco.
 - **Coverage mínimo: 80 % global y 90 % en `*.service.ts`.** El build de tests falla si no llega.
+
+### Tests del front
+
+- Viven en `apps/web/src/tests/`, espejando `src` (`tests/pages/HomePage.test.tsx`), más
+  `tests/helpers/` (ej. `render-app.tsx`) y `tests/setup.ts`.
+- Vitest + jsdom + Testing Library + `@testing-library/jest-dom`, con imports explícitos de
+  `vitest` (sin globals). Se busca por rol y texto visible
+  (`getByRole('heading', { name: ... })`), nunca por clases ni estructura del DOM.
+- Las páginas se prueban con `renderApp(path)` (la app completa, con un router en memoria y un
+  `QueryClient` propios).
+- Mismos nombres en español y Arrange / Act / Assert que el back.
+- **Coverage: 80 % global**, sin services (la web no tiene): no aplica el umbral del 90 %.
+  `main.tsx` queda afuera del cálculo (sin lógica, es el punto de entrada).
 
 ## Specs, ADRs y Linear
 

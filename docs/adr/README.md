@@ -16,3 +16,4 @@ si la decisión cambia, se escribe uno nuevo que lo reemplaza.
 | [0008](0008-integracion-continua.md)                    | Integración continua con GitHub Actions    | Aceptada |
 | [0009](0009-base-de-test-para-integracion.md)           | Base de test para los tests de integración | Aceptada |
 | [0010](0010-montos-como-enteros-en-unidades-menores.md) | Montos como enteros en unidades menores    | Aceptada |
+| [0011](0011-stack-del-front.md)                         | Stack del front                            | Aceptada |

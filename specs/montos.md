@@ -1,7 +1,7 @@
 # Montos
 
 > Estado: en curso
-> HUs: LIS-11 (esquema compartido de montos)
+> HUs: LIS-11 (esquema compartido de montos), LIS-12 (la web importa el esquema)
 
 ## Objetivo
 
@@ -67,7 +67,7 @@ si hace falta, le suma sus propias reglas (por ejemplo, que un gasto no puede se
 - [x] (LIS-11) Dado un endpoint de la API que usa el esquema de montos, cuando se consulta
       `/docs/json`, entonces `amountCents` figura como `integer` con ejemplo `150000` y `currency`
       con ejemplo `ARS`.
-- [ ] (Pendiente: HU que inicialice `apps/web`) Dado un formulario del front que carga un monto,
+- [ ] (Pendiente: primera HU con un formulario de montos) Dado un formulario del front que carga un monto,
       cuando se valida, entonces usa el mismo esquema de montos del paquete compartido y muestra
       los mismos mensajes.
 
@@ -102,8 +102,9 @@ columna (`bigint`) y su ADR se deciden en la HU de gastos, que es donde aparece 
 ## Fuera de alcance
 
 - Usar el esquema en endpoints de negocio (llega con las HUs de espacios y gastos).
-- Usarlo desde el front: `apps/web` todavía no existe. El criterio queda pendiente para la HU que
-  lo inicialice.
+- Usarlo en un formulario del front: `apps/web` existe desde LIS-12 y ya importa el esquema (ver
+  [base del front](base-del-front.md)), pero todavía no tiene formularios. El criterio queda
+  pendiente para la primera HU con un formulario de montos.
 - Lista cerrada de monedas (HU de espacios).
 - Tipo de columna para guardar montos (HU de gastos).
 - Conversión entre monedas y cotizaciones.
@@ -128,3 +129,6 @@ Ninguna.
   `bigint` y su ADR se deciden en la HU de gastos.
 - LIS-11: `currency` valida solo el formato ISO 4217 (3 letras mayúsculas), sin lista cerrada.
   Qué monedas acepta un espacio se decide en la HU de espacios.
+- LIS-12: `apps/web` importa el esquema desde `@web-gastos/shared` y lo prueba con los mismos
+  mensajes (ver [base del front](base-del-front.md)), pero no tiene formularios: el criterio del
+  formulario sigue pendiente para la primera HU que cargue montos desde el front.

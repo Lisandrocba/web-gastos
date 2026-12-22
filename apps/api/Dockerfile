@@ -22,6 +22,10 @@ COPY package.json yarn.lock .yarnrc.yml ./
 COPY packages/shared/package.json packages/shared/
 COPY apps/api/package.json apps/api/prisma.config.ts apps/api/
 COPY apps/api/prisma apps/api/prisma
+# El yarn.lock ya tiene el workspace de la web (LIS-12): sin su package.json acá, `--immutable`
+# falla porque Yarn no puede confirmar que el lock sigue representando todos los workspaces. Esta
+# imagen es solo de la API: la web no se construye ni se sirve desde acá.
+COPY apps/web/package.json apps/web/
 RUN yarn install --immutable
 
 FROM deps AS dev
@@ -34,8 +38,10 @@ EXPOSE 3000
 WORKDIR /app/apps/api
 CMD ["yarn", "tsx", "src/server.ts"]
 
+# No se usa el `build` de la raíz (que ahora también compila la web): esta imagen es solo de
+# la API y acá no está el código fuente de `apps/web`. `shared` ya se compiló en la etapa `dev`.
 FROM dev AS build
-RUN yarn build
+RUN yarn workspace @web-gastos/api build
 
 FROM base AS production
 ENV NODE_ENV=production
