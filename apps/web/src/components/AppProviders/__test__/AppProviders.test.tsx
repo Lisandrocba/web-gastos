@@ -1,17 +1,11 @@
 import type { QueryClient } from '@tanstack/react-query'
-import { useQueryClient } from '@tanstack/react-query'
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
-import { AppProviders } from '../../app/AppProviders.tsx'
-import { createQueryClient } from '../../app/query-client.ts'
-import { renderApp } from '../helpers/render-app.tsx'
-
-/** Componente de prueba que expone el `QueryClient` que recibe del provider. */
-function QueryClientProbe({ onClient }: { onClient: (client: QueryClient) => void }) {
-  onClient(useQueryClient())
-  return null
-}
+import { renderApp } from '../../../mocks/index.ts'
+import { createQueryClient } from '../../../utils/createQueryClient/index.ts'
+import { AppProviders } from '../AppProviders.tsx'
+import { QueryClientProbe } from '../mocks/index.ts'
 
 describe('AppProviders', () => {
   it('renderiza el contenido dentro del tema de millo-ui', () => {

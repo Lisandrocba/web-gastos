@@ -3,8 +3,8 @@
 Una spec por funcionalidad (`espacios.md`, `gastos-manuales.md`, `alertas.md`...). Describe
 **qué** hace el sistema y por qué, no cómo está programado.
 
-- No hace falta escribirla a mano: el agente planificador de `/implementacion-hu` la crea o la
-  actualiza como **primer paso** de cada HU, a partir de la HU de Linear. Vos la revisás,
+- No hace falta escribirla a mano: el agente planificador de `/implementacion-hu` (back) o
+  `/implementar-hu-front` (front) la crea o la actualiza como **primer paso** de cada HU, a partir de la HU de Linear. Vos la revisás,
   respondés las dudas y das el OK; recién ahí se implementa.
 - Es el contrato: el implementador escribe el código contra ella y el tester escribe un test por
   cada criterio de aceptación y cada error.

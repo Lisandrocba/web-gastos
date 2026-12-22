@@ -5,7 +5,7 @@ import { URL as NodeURL, fileURLToPath } from 'node:url'
 
 import { describe, expect, it } from 'vitest'
 
-const indexHtmlPath = fileURLToPath(new NodeURL('../../../index.html', import.meta.url))
+const indexHtmlPath = fileURLToPath(new NodeURL('../../index.html', import.meta.url))
 const indexHtml = readFileSync(indexHtmlPath, 'utf8')
 
 describe('index.html', () => {

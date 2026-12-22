@@ -79,10 +79,11 @@ transversales del front que no son de ninguna funcionalidad de negocio; las HUs 
   `yarn build` y `yarn format:check`) incluyen la web sin pasos extra, y los tres que pide la HU
   (lint, tipos y tests) pasan.
 - El lint de la web aplica las reglas de hooks de React.
-- Los tests de la web tienen el mismo umbral de coverage que el resto del repo: **80 % global**.
+- Los tests de la web tienen el umbral de coverage del resto del repo, **80 % global**, y
+  90 % en la lógica pura (ver [ADR 0012](../docs/adr/0012-estructura-del-front.md)).
   Si no se alcanza, `yarn test:coverage` falla.
-- La estructura de carpetas del front y cómo se escriben sus tests quedan documentadas en el
-  `CLAUDE.md`.
+- La estructura de carpetas del front y cómo se escriben sus tests quedan documentadas en
+  `apps/web/CLAUDE.md`.
 
 ### Entorno
 
@@ -171,7 +172,7 @@ Calidad:
       cuando se corre `yarn lint`, entonces falla con la regla de hooks _(verificación manual)_.
 - [x] (LIS-12) Dado que el coverage de la web baja del 80 %, cuando se corre `yarn test:coverage`,
       entonces falla.
-- [x] (LIS-12) Dado el `CLAUDE.md`, cuando se busca cómo se organiza el front, entonces están
+- [x] (LIS-12) Dado `apps/web/CLAUDE.md` (y el `CLAUDE.md` de la raíz), cuando se busca cómo se organiza el front, entonces están
       documentados el stack, la estructura de carpetas de `apps/web/src`, dónde y cómo se escriben
       sus tests y los comandos para levantarla.
 
@@ -210,8 +211,6 @@ Sin cambios.
 - Ajustes propios de la CI del front (LIS-15). Ver "Decisiones" sobre lo que ya entra solo.
 - Usar Roboto como fuente base del documento: hoy ningún componente de millo-ui la usa; queda
   declarada para cuando el layout (LIS-14) la aplique.
-- Actualizar los agentes de `/implementacion-hu` (implementador y tester) para que conozcan el
-  front: pendiente para LIS-13.
 - Herramientas de desarrollo de TanStack Query y del router.
 - Notificaciones (`Toaster` de millo-ui): se monta cuando la primera pantalla las use.
 - Variables de entorno del front.
@@ -249,13 +248,11 @@ Ninguna.
   componentes de millo-ui 1.1.0 usan Inter (400, 500 y 600); Roboto es la fuente de texto de los
   tokens (400 y 700) pero ningún componente la usa todavía: el navegador solo descarga una fuente
   cuando hay texto que la usa, así que declararla no agrega descargas.
-- LIS-12: los agentes de `/implementacion-hu` no se tocan en esta HU; se actualizan en LIS-13.
+- LIS-12: los agentes de `/implementacion-hu` no se tocan: el front tiene su propio comando,
+  `/implementar-hu-front`, con sus agentes.
 - LIS-12: la imagen Docker de la API compila solo su workspace
   (`yarn workspace @web-gastos/api build`) y no el `build` de la raíz, porque ese ahora también
   compila la web y la imagen de la API no tiene su código.
-- LIS-12: la web tiene `passWithNoTests` en Vitest para que `yarn test` no falle mientras no haya
-  tests; el umbral de coverage del 80 % igual hace fallar `yarn test:coverage` si la web se queda
-  sin tests.
 - LIS-12: verificación manual en Chrome con `yarn dev`: la web carga en 5173 con el tema del
   sistema (oscuro), el título se dibuja con Inter servida desde `localhost:5173`, no hay pedidos a
   otros dominios y "Volver al inicio" navega desde `/no-existe` a `/` sin recargar.

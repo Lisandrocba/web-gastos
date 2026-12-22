@@ -5,9 +5,11 @@ import { defineConfig } from 'vitest/config'
 const WEB_PORT = 5173
 
 /**
- * Umbral de coverage (ver docs/adr/0006-testing-y-coverage.md): 80 % global, igual que el resto
- * del repo. Acá no hay services, así que no aplica el umbral del 90 %.
+ * Umbrales de coverage (ver docs/adr/0012-estructura-del-front.md):
+ * - 80 % global.
+ * - 90 % en la lógica pura (domain, machines y utils), que es donde viven las reglas.
  */
+const PURE_LOGIC_THRESHOLD = 90
 const GLOBAL_THRESHOLD = 80
 
 export default defineConfig({
@@ -18,20 +20,30 @@ export default defineConfig({
   },
   test: {
     environment: 'jsdom',
-    include: ['src/tests/**/*.test.{ts,tsx}'],
-    setupFiles: ['src/tests/setup.ts'],
-    // Todavía no hay tests (los escribe tester-hu): sin esto, `yarn test` fallaría por no
-    // encontrar ninguno. Inofensivo una vez que existan: vitest igual los corre.
-    passWithNoTests: true,
+    include: ['src/**/__test__/**/*.test.{ts,tsx}'],
+    setupFiles: ['src/mocks/setupTests.ts'],
     coverage: {
       provider: 'v8',
       include: ['src/**/*.{ts,tsx}'],
-      exclude: ['src/tests/**', 'src/main.tsx', 'src/**/*.d.ts'],
+      exclude: [
+        'src/**/__test__/**',
+        'src/**/mocks/**',
+        'src/**/types/**',
+        'src/**/index.ts',
+        'src/index.tsx',
+        'src/**/*.d.ts',
+      ],
       thresholds: {
         lines: GLOBAL_THRESHOLD,
         functions: GLOBAL_THRESHOLD,
         branches: GLOBAL_THRESHOLD,
         statements: GLOBAL_THRESHOLD,
+        'src/**/{domain,machines,utils}/**': {
+          lines: PURE_LOGIC_THRESHOLD,
+          functions: PURE_LOGIC_THRESHOLD,
+          branches: PURE_LOGIC_THRESHOLD,
+          statements: PURE_LOGIC_THRESHOLD,
+        },
       },
     },
   },

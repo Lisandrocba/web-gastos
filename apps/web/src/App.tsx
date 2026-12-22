@@ -1,8 +1,8 @@
 import type { QueryClient } from '@tanstack/react-query'
 import { RouterProvider } from '@tanstack/react-router'
 
-import { AppProviders } from './AppProviders.tsx'
-import type { AppRouter } from './router.tsx'
+import { AppProviders } from './components/AppProviders/index.ts'
+import type { AppRouter } from './routing/index.ts'
 
 interface AppProps {
   queryClient: QueryClient

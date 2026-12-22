@@ -10,5 +10,5 @@ yarn dev:web       # solo la web, en http://localhost:5173
 yarn dev           # la web junto con la API
 ```
 
-Las reglas del front (estructura de `src/`, cómo se escriben los tests, convenciones) están en la
-sección "Front" del [`CLAUDE.md`](../../CLAUDE.md) de la raíz.
+Las reglas del front (estructura de `src/`, cómo se escriben los tests, convenciones) están en
+[`CLAUDE.md`](CLAUDE.md). Para implementar una HU: `/implementar-hu-front <link de Linear>`.
