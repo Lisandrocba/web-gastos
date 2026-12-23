@@ -134,9 +134,25 @@ plan. No se agregan "por las dudas".
 
 ## UI
 
-- Se arma con **millo-ui**. Antes de crear un componente o escribir CSS, buscar si ya existe el
-  componente, la prop o el token. El CSS propio usa las custom properties de millo-ui, nunca
-  valores fijos.
+### Diseño y componentes
+
+- **Las pantallas se diseñan en Penpot** (archivo "Web gastos"). De ahí salen la composición, los
+  textos y los estados de cada pantalla.
+- **La documentación de millo-ui sale siempre del paquete instalado** (`node_modules/millo-ui`:
+  README y tipos de `dist`), nunca de Penpot. La librería "Millo ui" de Penpot puede ir atrasada o
+  adelantada respecto del paquete. Si un componente, una prop o una variante difiere entre los
+  dos, manda el paquete y se avisa la diferencia.
+- **Siempre con componentes de millo-ui**, tanto en el código como al diseñar en Penpot. Antes de
+  crear un componente o escribir CSS, buscar si ya existe el componente, la prop o el token. El
+  CSS propio usa las custom properties de millo-ui, nunca valores fijos.
+- **Si algo no se resuelve con millo-ui, se consulta antes de hacerlo**, con las dos opciones:
+  sumarlo a millo-ui (y esperar la versión que lo publique) o crearlo en este repo. No se decide
+  sin el usuario, ni siquiera "por ahora".
+- **Las mejoras se proponen, no se aplican.** Si aparece una idea mejor que lo que pide la HU o el
+  diseño, se plantea como pregunta con su porqué y se espera la respuesta.
+
+### Reglas
+
 - Las tablas usan TanStack Table estilada con millo-ui; en mobile se muestran como lista de
   tarjetas. (TanStack Table se instala con la primera tabla.)
 - Toda pantalla con datos resuelve sus cuatro estados: cargando, vacío, error y con datos.

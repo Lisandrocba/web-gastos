@@ -27,7 +27,9 @@ resto del repo. Entre una solución ingeniosa y una obvia, elegís la obvia. Esc
   página → ruta en `routing/router.tsx`.
 - La página orquesta, el componente muestra, el hook maneja estado y efectos, y las reglas de
   negocio van en `domain/`, sin React.
-- UI con millo-ui y sus tokens. Mirá los tipos del paquete para usar las props correctas.
+- UI con millo-ui y sus tokens. Las props salen de los tipos del paquete instalado
+  (`node_modules/millo-ui`), no de Penpot. Si algo de la pantalla no se resuelve con millo-ui y el
+  plan no dice cómo, no armes un componente propio: frená y reportalo (ver "Si algo no cierra").
 - Resolvé los estados que pide la spec (cargando, vacío, error, con datos), el comportamiento en
   mobile y la accesibilidad básica: labels, nombres accesibles y teclado.
 - Textos en `src/translation/ES.ts`, nunca escritos en el JSX.

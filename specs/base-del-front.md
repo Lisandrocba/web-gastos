@@ -1,7 +1,8 @@
 # Base del front
 
 > Estado: en curso
-> HUs: LIS-12 (app web con Vite, React 19, millo-ui, TanStack Query y ruteo)
+> HUs: LIS-12 (app web con Vite, React 19, millo-ui, TanStack Query y ruteo), LIS-13 (cliente
+> HTTP hacia la API con manejo de errores)
 
 ## Objetivo
 
@@ -11,6 +12,10 @@ TanStack Query configurados y que comparta tipos y esquemas con la API a través
 compartido. Igual que [base del back](base-del-back.md), esta spec junta los comportamientos
 transversales del front que no son de ninguna funcionalidad de negocio; las HUs que siguen
 (cliente HTTP, layout y tema, CI del front) suman acá sus criterios.
+
+Desde LIS-13, todas las pantallas hablan con la API de la misma forma (mismo cliente, misma
+sesión, mismos reintentos) y muestran los errores de manera uniforme, con mensajes en español
+pensados para la persona usuaria y no para quien programa.
 
 ## Reglas de negocio
 
@@ -25,14 +30,17 @@ transversales del front que no son de ninguna funcionalidad de negocio; las HUs 
   `yarn dev:web` levantan una sola.
 - La web no necesita la base de datos, el `.env` de la API ni la API levantada para mostrar la
   página de inicio: si la API no arranca (por ejemplo, Postgres caído), la web sigue funcionando.
+  Desde LIS-13 la página de inicio muestra, además, que no pudo consultar el estado de la API.
 
 ### Páginas
 
-- Hay dos páginas, solo de prueba, sin datos reales ni llamadas a la API:
+- Las páginas son de prueba, sin datos de negocio. Desde LIS-13 la de inicio consulta el estado
+  de la API (ver "Pantallas"):
 
   | Ruta                | Qué muestra                                                                                                                                                                   |
   | ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
   | `/`                 | Título principal "Web Gastos", el texto "La app web está lista para empezar a construir pantallas." y una tarjeta "Monto de ejemplo" con 150000 centavos en ARS: `$ 1.500,00` |
+  | `/login`            | (LIS-13) Lugar reservado para la pantalla de inicio de sesión de LIS-22 (ver "Pantallas")                                                                                     |
   | Cualquier otra ruta | Título principal "Página no encontrada", el texto "La dirección que abriste no existe." y un link "Volver al inicio" que lleva a `/`                                          |
 
 - El título, el texto y la tarjeta están hechos con componentes de millo-ui.
@@ -63,15 +71,82 @@ transversales del front que no son de ninguna funcionalidad de negocio; las HUs 
 ### Datos remotos
 
 - TanStack Query queda configurado una sola vez para toda la app: cualquier componente puede
-  usar consultas sin crear su propio cliente. En esta HU no hay ninguna consulta real y se usan
-  las opciones por defecto de la librería; reintentos y manejo de errores llegan con el cliente
-  HTTP (LIS-13).
+  usar consultas sin crear su propio cliente.
+- (LIS-13) Las pantallas no llaman a la API por su cuenta: todas usan el mismo cliente HTTP, que
+  vive en un paquete del monorepo pensado para reusarse en una futura app mobile.
+
+### Conexión con la API (LIS-13)
+
+- **Dirección de la API.** Por defecto la web llama a la API en su **mismo origen**, con rutas
+  relativas (`/api/...`):
+  - En desarrollo, el servidor de la web (`http://localhost:5173`) reenvía todo lo que empieza
+    con `/api` a la API en `http://localhost:3000`. El navegador nunca habla directo con el
+    puerto 3000.
+  - En producción, el hosting de la web tiene que reenviar `/api/*` a la API de la misma forma
+    (configurarlo es parte del despliegue, fuera de esta HU).
+  - Si se define la variable de entorno `VITE_API_URL` (por ejemplo
+    `https://api.ejemplo.com`), la web llama a esa dirección en vez de usar rutas relativas.
+    Vacía o sin definir equivale a "mismo origen".
+- **Sesión.** Todo pedido a la API viaja con las cookies de sesión del navegador, sin que cada
+  pantalla tenga que pedirlo.
+- **Tiempo máximo.** Si la API no responde en **15 segundos**, el pedido se corta y se trata
+  como error de "tardó demasiado".
+- **Respuestas que se validan.** La web comprueba que cada respuesta exitosa tenga la forma que
+  la API documenta. Si no la tiene (o no es JSON), se trata como "respuesta inesperada" y nunca
+  se muestran datos a medias.
+- **Reintentos automáticos de consultas** (pedidos que solo leen datos):
+  - Ante un fallo de red, un corte por tiempo o un error del servidor (status 5xx), la web
+    reintenta sola **hasta 2 veces** (3 intentos en total), esperando 1 y 2 segundos entre
+    intentos, antes de mostrar el error. Mientras tanto se sigue viendo "cargando".
+  - Ante un error 4xx o una respuesta inesperada, **no reintenta**: muestra el error enseguida.
+  - Las acciones que modifican datos (crear, editar, borrar) **nunca** se reintentan solas.
+- **Sesión vencida.** Si cualquier pedido a la API (consulta o acción) responde
+  `401 UNAUTHORIZED` (la respuesta de la API cuando no hay sesión o venció):
+  - la web lleva a la persona a `/login` sin recargar el documento;
+  - descarta los datos de la API que tenía en memoria, para que nada de la sesión anterior quede
+    a la vista;
+  - no reintenta el pedido.
+  - Un 401 con otro código (por ejemplo, un error de login de Better Auth) **no** redirige: lo
+    resuelve la pantalla que hizo el pedido, como cualquier otro error.
+- **Mensajes de error.** Ningún error muestra textos técnicos de la API ni en inglés: el mensaje
+  sale siempre de la tabla de "Mensajes de error" según el tipo de error.
+- **Código del error.** Cada respuesta de la API trae un identificador único (`x-request-id`).
+  Ante un error del servidor (5xx) o una respuesta inesperada, la pantalla lo muestra como
+  "Código del error: <identificador>", para poder buscarlo en los logs al reportar el problema.
+  En los errores 4xx, de red o de tiempo no se muestra.
+
+### Mensajes de error (LIS-13)
+
+El mensaje se elige con la primera fila que corresponda, de arriba hacia abajo:
+
+| Caso                                                                       | Mensaje                                                                              |
+| -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| No se pudo conectar con la API (sin conexión, DNS, CORS, servidor apagado) | "No pudimos conectarnos con el servidor. Revisá tu conexión e intentá de nuevo."     |
+| La API no respondió en 15 segundos                                         | "El servidor tardó demasiado en responder. Intentá de nuevo."                        |
+| Respuesta exitosa que no es JSON o no tiene la forma esperada              | "Recibimos una respuesta inesperada del servidor. Intentá de nuevo en unos minutos." |
+| Código `VALIDATION_ERROR` (400)                                            | "Algunos datos no son válidos. Revisalos e intentá de nuevo."                        |
+| Status 400 con otro código o sin código                                    | "No pudimos procesar el pedido. Revisá los datos e intentá de nuevo."                |
+| Status 401                                                                 | "Tenés que iniciar sesión para continuar."                                           |
+| Status 403                                                                 | "No tenés permiso para hacer esto."                                                  |
+| Status 404                                                                 | "No encontramos lo que buscabas."                                                    |
+| Status 409                                                                 | "Los datos cambiaron mientras tanto. Actualizá la página e intentá de nuevo."        |
+| Cualquier otro status 4xx                                                  | "No pudimos completar el pedido. Intentá de nuevo."                                  |
+| Status 5xx (con o sin cuerpo JSON, incluido `503` con la base caída)       | "Tuvimos un problema en el servidor. Intentá de nuevo en unos minutos."              |
+| Cualquier otro error (un error de la propia web)                           | "Ocurrió un error inesperado. Intentá de nuevo."                                     |
+
+- Los códigos de negocio que agreguen otras HUs (por ejemplo `SPACE_NOT_FOUND`) suman su fila
+  propia acá cuando una pantalla los muestre. Mientras no la tengan, se usa el mensaje de su
+  status.
+- Con el servidor de desarrollo, si la API está apagada, el reenvío de `/api` responde un `500`
+  sin cuerpo: la pantalla muestra el mensaje de 5xx (no el de "no pudimos conectarnos").
 
 ### Paquete compartido
 
 - La web importa tipos, constantes, funciones y esquemas de `@web-gastos/shared` igual que la
   API: el mismo esquema de montos (`specs/montos.md`) valida igual y con los mismos mensajes en
   la web.
+- (LIS-13) La forma de las respuestas de la API que usa la web (por ahora, el estado de la API y
+  la forma de los errores) se define una sola vez en ese paquete y la usan la API y la web.
 
 ### Calidad
 
@@ -84,6 +159,8 @@ transversales del front que no son de ninguna funcionalidad de negocio; las HUs 
   Si no se alcanza, `yarn test:coverage` falla.
 - La estructura de carpetas del front y cómo se escriben sus tests quedan documentadas en
   `apps/web/CLAUDE.md`.
+- (LIS-13) Los tests de la web y del cliente HTTP no necesitan la API levantada: simulan sus
+  respuestas.
 
 ### Entorno
 
@@ -91,11 +168,46 @@ transversales del front que no son de ninguna funcionalidad de negocio; las HUs 
   Windows; donde la opción habitual es nativa, se usa una alternativa en JavaScript o
   WebAssembly.
 - Sumar la web al monorepo no rompe el entorno de Docker: `yarn docker:up`,
-  `yarn docker:migrate` y `yarn docker:migrate:new` siguen funcionando.
+  `yarn docker:migrate` y `yarn docker:migrate:new` siguen funcionando. (LIS-13) Tampoco lo
+  rompe el paquete nuevo del cliente HTTP.
 
 ### Permisos
 
-No aplica: no hay usuarios, espacios ni roles en juego.
+No aplica: no hay espacios ni roles en juego. El estado de la API se consulta sin sesión. La
+redirección a `/login` por sesión vencida vale para cualquier persona, tenga o no cuenta.
+
+## Pantallas
+
+### `/` — Inicio (LIS-13 suma la tarjeta "Estado de la API")
+
+Debajo de la tarjeta "Monto de ejemplo" (que no cambia), la página consulta el estado de la API
+al abrirse:
+
+| Estado                                       | Qué se ve                                                                                                                                                                                                                                  |
+| -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Cargando (incluye los reintentos)            | Tarjeta "Estado de la API" con un indicador de carga cuyo nombre accesible es "Consultando el estado de la API".                                                                                                                           |
+| Con datos (la API responde `200`)            | Tarjeta "Estado de la API" con el texto "La API y la base de datos están funcionando."                                                                                                                                                     |
+| Error (cualquier error, tras los reintentos) | En lugar de la tarjeta, una alerta de error con el título "No pudimos consultar el estado de la API", el mensaje de la tabla "Mensajes de error", la línea "Código del error: <identificador>" cuando corresponde y un botón "Reintentar". |
+| Vacío                                        | No aplica: la API siempre devuelve un estado.                                                                                                                                                                                              |
+
+- La alerta de error se anuncia a los lectores de pantalla en cuanto aparece.
+- Al tocar "Reintentar" se vuelve a ver la tarjeta en "Cargando" (incluidos los reintentos
+  automáticos) y después el resultado nuevo.
+- Si la API responde `503` (la API funciona pero la base de datos no), se ve el estado de error
+  con el mensaje de 5xx: no hay un estado intermedio de "funciona a medias".
+- Si la página vuelve a consultar en segundo plano (por ejemplo, al volver a la pestaña) y esa
+  consulta falla, se pasa al estado de error: la tarjeta nunca dice "funcionando" con una
+  respuesta vieja después de una falla.
+- **Mobile:** la tarjeta y la alerta ocupan el ancho disponible; el código del error parte de
+  línea si no entra, sin scroll horizontal. El botón "Reintentar" se puede usar con el dedo y con
+  teclado.
+
+### `/login` — Inicio de sesión (lugar reservado, LIS-13)
+
+- Encabezado principal "Iniciar sesión" y el texto "La pantalla para iniciar sesión todavía está
+  en construcción.". Sin formulario ni links.
+- Es adonde lleva la sesión vencida. LIS-22 reemplaza su contenido por la pantalla real.
+- **Mobile:** sin cambios.
 
 ## Criterios de aceptación
 
@@ -128,6 +240,9 @@ Páginas:
       entonces se muestra la página de inicio sin recargar el documento.
 - [x] (LIS-12) Dado el `index.html` de la web, entonces el documento tiene `lang="es-AR"` y el
       título "Web Gastos".
+- [ ] (LIS-13) Dada la ruta `/login`, cuando se abre la web, entonces se ve un encabezado de
+      nivel 1 "Iniciar sesión" y el texto "La pantalla para iniciar sesión todavía está en
+      construcción.".
 
 Estilos y tema:
 
@@ -151,6 +266,89 @@ Datos remotos:
       TanStack Query, entonces lo obtiene sin configurar nada más, y es el mismo cliente para
       toda la app.
 
+Conexión con la API:
+
+- [ ] (LIS-13) Dado `yarn dev` con la API y la base levantadas, cuando se abre `/`, entonces la
+      tarjeta "Estado de la API" dice "La API y la base de datos están funcionando." y el pedido
+      sale a `http://localhost:5173/api/health` (mismo origen), sin pedidos directos al puerto
+      3000 _(verificación manual)_.
+- [ ] (LIS-13) Dada la web sin `VITE_API_URL` (o vacía), cuando pide el estado de la API,
+      entonces llama a la ruta relativa `/api/health`.
+- [ ] (LIS-13) Dada `VITE_API_URL=https://api.ejemplo.com`, cuando la web pide el estado de la
+      API, entonces llama a `https://api.ejemplo.com/api/health`.
+- [ ] (LIS-13) Dado cualquier pedido de la web a la API, cuando sale, entonces viaja con las
+      cookies de sesión del navegador (también hacia otro origen definido en `VITE_API_URL`).
+- [ ] (LIS-13) Dado un pedido a la API que no responde en 15 segundos, cuando se cumple el
+      plazo, entonces se corta y se trata como "tardó demasiado".
+- [ ] (LIS-13) Dada una respuesta exitosa que no tiene la forma documentada (por ejemplo, el
+      estado de la API sin el campo `database`), cuando llega, entonces se trata como "respuesta
+      inesperada" y no se muestran sus datos.
+
+Inicio: estado de la API:
+
+- [ ] (LIS-13) Dado que la API todavía no respondió, cuando se abre `/`, entonces se ve la
+      tarjeta "Estado de la API" con un indicador de carga llamado "Consultando el estado de la
+      API".
+- [ ] (LIS-13) Dado que la API responde `200` con `{ "status": "ok", "database": "up" }`, cuando
+      se abre `/`, entonces la tarjeta "Estado de la API" dice "La API y la base de datos están
+      funcionando.".
+- [ ] (LIS-13) Dado que la API responde `500` con `INTERNAL_SERVER_ERROR` y un `x-request-id`
+      en los 3 intentos, cuando se abre `/`, entonces se ve una alerta con "No pudimos consultar
+      el estado de la API", "Tuvimos un problema en el servidor. Intentá de nuevo en unos
+      minutos.", "Código del error: <ese identificador>" y el botón "Reintentar".
+- [ ] (LIS-13) Dado que la API responde `503` con `{ "status": "degraded", "database": "down" }`
+      en los 3 intentos, cuando se abre `/`, entonces se ve la alerta con el mensaje de 5xx.
+- [ ] (LIS-13) Dado que la respuesta es un `500` sin cuerpo JSON (el reenvío de desarrollo con
+      la API apagada), cuando se abre `/`, entonces se ve la alerta con el mensaje de 5xx.
+- [ ] (LIS-13) Dado que el pedido falla por red en los 3 intentos, cuando se abre `/`, entonces
+      la alerta dice "No pudimos conectarnos con el servidor. Revisá tu conexión e intentá de
+      nuevo." y no muestra código del error.
+- [ ] (LIS-13) Dado que la API no responde en 15 segundos en los 3 intentos, cuando se abre `/`,
+      entonces la alerta dice "El servidor tardó demasiado en responder. Intentá de nuevo.".
+- [ ] (LIS-13) Dado que la API responde `200` con un cuerpo que no es JSON, cuando se abre `/`,
+      entonces la alerta dice "Recibimos una respuesta inesperada del servidor. Intentá de nuevo
+      en unos minutos.", muestra el código del error y se hizo **un solo** pedido.
+- [ ] (LIS-13) Dado que la API responde `404` con `ROUTE_NOT_FOUND`, cuando se abre `/`,
+      entonces la alerta dice "No encontramos lo que buscabas.", no muestra código del error y se
+      hizo **un solo** pedido (sin reintentos).
+- [ ] (LIS-13) Dado que el primer intento responde `500` y el segundo `200`, cuando se abre `/`,
+      entonces se termina viendo "La API y la base de datos están funcionando." sin que aparezca
+      la alerta.
+- [ ] (LIS-13) Dada la alerta de error, cuando se toca "Reintentar" y la API ya responde `200`,
+      entonces se ve el indicador de carga y después "La API y la base de datos están
+      funcionando.".
+- [ ] (LIS-13) Dado `yarn dev:web` sin la API levantada, cuando se abre `/`, entonces, después
+      de los reintentos, se ve la alerta con el mensaje de 5xx y el resto de la página sigue
+      funcionando _(verificación manual)_.
+- [ ] (LIS-13) Dado `yarn dev` con Postgres apagado, cuando se abre `/`, entonces se ve la
+      alerta con el mensaje de 5xx y un "Código del error" que aparece en los logs de la API
+      _(verificación manual)_.
+- [ ] (LIS-13) Dada la alerta de error en un celular (360 px de ancho), tema claro y oscuro,
+      entonces se lee completa, sin scroll horizontal, y "Reintentar" se puede usar con teclado
+      con foco visible _(verificación manual)_.
+
+Mensajes de error:
+
+- [ ] (LIS-13) Dado cada caso de la tabla "Mensajes de error", cuando una pantalla muestra ese
+      error, entonces el mensaje es exactamente el de la tabla (y para un código que la web no
+      conoce, el de su status).
+- [ ] (LIS-13) Dado un error de la API con un mensaje técnico (por ejemplo `ROUTE_NOT_FOUND` con
+      "No existe la ruta GET /api/x"), cuando se muestra, entonces se ve el mensaje de la tabla y
+      no el de la API.
+
+Sesión vencida:
+
+- [ ] (LIS-13) Dada cualquier pantalla, cuando una consulta a la API responde
+      `401 UNAUTHORIZED`, entonces se muestra la página `/login` ("Iniciar sesión") sin recargar
+      el documento.
+- [ ] (LIS-13) Dada cualquier pantalla, cuando una acción que modifica datos responde
+      `401 UNAUTHORIZED`, entonces se muestra la página `/login`.
+- [ ] (LIS-13) Dada una respuesta `401 UNAUTHORIZED`, cuando la web redirige a `/login`,
+      entonces descartó los datos de la API que tenía en memoria y no reintentó el pedido.
+- [ ] (LIS-13) Dada una respuesta `401` con un código distinto de `UNAUTHORIZED`, cuando llega,
+      entonces la web no redirige y la pantalla muestra "Tenés que iniciar sesión para
+      continuar.".
+
 Paquete compartido:
 
 - [x] (LIS-12) Dado el esquema de montos importado desde `@web-gastos/shared` en la web, cuando
@@ -160,6 +358,9 @@ Paquete compartido:
       número entero de centavos".
 - [x] (LIS-12) Dado el código de la web que usa tipos del paquete compartido (por ejemplo el tipo
       `Money`), cuando se corre `yarn typecheck`, entonces pasa.
+- [ ] (LIS-13) Dado el esquema del estado de la API en `@web-gastos/shared`, cuando la API
+      documenta `GET /api/health` en `/docs` y la web valida su respuesta, entonces los dos usan
+      ese mismo esquema y `/docs` sigue mostrando la misma respuesta que antes.
 
 Calidad:
 
@@ -175,6 +376,14 @@ Calidad:
 - [x] (LIS-12) Dado `apps/web/CLAUDE.md` (y el `CLAUDE.md` de la raíz), cuando se busca cómo se organiza el front, entonces están
       documentados el stack, la estructura de carpetas de `apps/web/src`, dónde y cómo se escriben
       sus tests y los comandos para levantarla.
+- [ ] (LIS-13) Dado el repo, cuando se corren `yarn lint`, `yarn typecheck`, `yarn test:coverage`,
+      `yarn build` y `yarn format:check` desde la raíz, entonces incluyen el paquete del cliente
+      HTTP y pasan, con los tests corriendo sin la API levantada.
+- [ ] (LIS-13) Dado `apps/web/CLAUDE.md`, cuando se busca cómo consumir un endpoint nuevo desde
+      una pantalla, entonces está documentado dónde se define la forma de la respuesta, dónde va
+      la consulta y cómo se simulan las respuestas en los tests.
+- [ ] (LIS-13) Dado el README, cuando se busca cómo apuntar la web a otra API, entonces están
+      documentados `VITE_API_URL` y el reenvío de `/api` en desarrollo.
 
 Entorno:
 
@@ -184,20 +393,33 @@ Entorno:
 - [x] (LIS-12) Dado el workspace nuevo, cuando se corren `yarn docker:up` y `yarn docker:migrate`,
       entonces la imagen de la API se construye y los dos comandos terminan bien
       _(verificación manual)_.
+- [ ] (LIS-13) Dado el paquete nuevo del cliente HTTP, cuando se corren `yarn docker:up` y
+      `yarn docker:migrate`, entonces la imagen de la API se construye y los dos comandos terminan
+      bien _(verificación manual)_.
 
 ## API
 
-Sin endpoints nuevos ni cambios en los existentes. La web todavía no llama a la API.
+Sin endpoints nuevos ni cambios de comportamiento. LIS-13 consume estos:
 
-| Método | Ruta | Rol mínimo | Request | Respuesta exitosa |
-| ------ | ---- | ---------- | ------- | ----------------- |
+| Método | Ruta          | Rol mínimo | Request | Respuesta exitosa                                                 |
+| ------ | ------------- | ---------- | ------- | ----------------------------------------------------------------- |
+| GET    | `/api/health` | Sin sesión | —       | `200 { status: "ok", database: "up" }` (`503` si la base no anda) |
+
+El esquema de la respuesta de `/api/health` y el de la forma de los errores
+(`{ error: { code, message, details? } }`) pasan a definirse en `@web-gastos/shared`; la API los
+importa de ahí y su documentación en `/docs` no cambia.
 
 ### Errores
 
-Sin errores nuevos.
+Sin errores nuevos. Lo que la web hace con cada respuesta que puede recibir:
 
-| Endpoint | Status | Code | Cuándo |
-| -------- | ------ | ---- | ------ |
+| Endpoint      | Status | Code                    | Qué hace la web                                                     |
+| ------------- | ------ | ----------------------- | ------------------------------------------------------------------- |
+| `/api/health` | 503    | — (cuerpo de estado)    | Reintenta y después muestra el error de 5xx con su código del error |
+| Cualquiera    | 401    | `UNAUTHORIZED`          | Lleva a `/login`, descarta los datos en memoria, no reintenta       |
+| Cualquiera    | 404    | `ROUTE_NOT_FOUND`       | Muestra "No encontramos lo que buscabas.", no reintenta             |
+| Cualquiera    | 400    | `VALIDATION_ERROR`      | Muestra su mensaje de la tabla, no reintenta                        |
+| Cualquiera    | 500    | `INTERNAL_SERVER_ERROR` | Reintenta y después muestra el error de 5xx con su código del error |
 
 ## Modelo de datos
 
@@ -205,22 +427,53 @@ Sin cambios.
 
 ## Fuera de alcance
 
-- Pantallas reales, login, sesión y cualquier llamada a la API.
-- Cliente HTTP, proxy de desarrollo hacia la API, reintentos y manejo de errores de red (LIS-13).
+- Pantallas reales de negocio, login y registro (LIS-22) y cualquier endpoint de negocio.
+- Volver a la pantalla donde estaba la persona después de iniciar sesión, y avisarle en `/login`
+  que su sesión venció: lo define LIS-22.
+- Errores de los endpoints de Better Auth (`/api/auth/*`), que tienen otra forma de cuerpo: los
+  resuelve LIS-22 al armar el login.
+- Notificaciones emergentes (`Toaster` de millo-ui) para errores de acciones: se montan con la
+  primera pantalla que tenga acciones que modifican datos.
+- Configurar el despliegue (reenvío `/api/*` en el hosting de la web, dominios, variables de
+  producción).
+- Detectar si el navegador está sin conexión antes de pedir, o pausar las consultas sin
+  conexión.
 - Layout base, navegación general, responsive y selector de tema claro/oscuro (LIS-14).
 - Ajustes propios de la CI del front (LIS-15). Ver "Decisiones" sobre lo que ya entra solo.
 - Usar Roboto como fuente base del documento: hoy ningún componente de millo-ui la usa; queda
   declarada para cuando el layout (LIS-14) la aplique.
 - Herramientas de desarrollo de TanStack Query y del router.
-- Notificaciones (`Toaster` de millo-ui): se monta cuando la primera pantalla las use.
-- Variables de entorno del front.
 - Despliegue de la web y su imagen de Docker.
 - Recarga automática de la web cuando cambia el paquete compartido: como hoy en la API, hay que
   volver a correr `yarn dev`.
+- Ajustar los agentes de `/implementacion-hu` para HUs del front (pendiente que LIS-12 dejó para
+  LIS-13): ya resuelto en el PR #10, que creó `/implementar-hu-front` con sus propios agentes.
 
 ## Dudas abiertas
 
-Ninguna.
+LIS-13. La spec ya está escrita con la opción recomendada de cada una; si se elige otra, cambia lo
+que se indica.
+
+1. **Dirección de la API.** A (recomendada): mismo origen, con reenvío de `/api` en desarrollo y
+   en el hosting; `VITE_API_URL` opcional. B: la API en un subdominio (`api.x.com`) con
+   `VITE_API_URL` obligatoria; la API tendría que exponer `x-request-id` por CORS para poder
+   mostrar el código del error. Cambia "Conexión con la API" y el primer criterio.
+2. **Mensajes de error.** A (recomendada): la web define todos los textos (tabla "Mensajes de
+   error"). B: usar el mensaje que manda la API cuando viene en la forma estándar, y la tabla
+   solo para red, tiempo y casos sin mensaje. Cambia la tabla y el criterio de mensajes técnicos.
+3. **Sesión vencida hoy.** A (recomendada): `/login` como lugar reservado. B: redirigir a
+   `/login` sin crear la ruta (se vería "Página no encontrada" hasta LIS-22). C: no redirigir
+   hasta LIS-22. Cambia la pantalla `/login` y los criterios de sesión vencida.
+4. **Código del error.** A (recomendada): solo en 5xx y respuestas inesperadas. B: en todos los
+   errores que lo traigan. C: nunca. Cambia la regla "Código del error" y los criterios de la
+   alerta.
+5. **Notificaciones para errores de acciones.** A (recomendada): no en esta HU. B: montar ya las
+   notificaciones emergentes y mostrar ahí cualquier error de una acción. Cambia "Fuera de
+   alcance".
+6. **Forma de las respuestas.** A (recomendada): se define una vez en `@web-gastos/shared`, la
+   usan la API y la web, y la web la valida al recibirla. B: se genera desde la documentación de
+   la API (`/docs`). C: la web la escribe por su cuenta y no la valida. Con C se caen el criterio
+   de "respuesta exitosa sin la forma documentada" y el del esquema compartido.
 
 ## Decisiones
 
@@ -256,3 +509,13 @@ Ninguna.
 - LIS-12: verificación manual en Chrome con `yarn dev`: la web carga en 5173 con el tema del
   sistema (oscuro), el título se dibuja con Inter servida desde `localhost:5173`, no hay pedidos a
   otros dominios y "Volver al inicio" navega desde `/no-existe` a `/` sin recargar.
+- LIS-13: los criterios del cliente HTTP se suman a esta spec y no a una propia: la propia
+  spec ya lo anunciaba en su objetivo, y el cliente es transversal a todas las pantallas, como el
+  resto de lo que hay acá.
+- LIS-13: la "llamada de prueba al health check" de la HU se ve en la página de inicio, como
+  tarjeta "Estado de la API" con sus estados de carga, error y con datos.
+- LIS-13: la sesión vencida se reconoce por `401` **con** código `UNAUTHORIZED` (lo que responde
+  la API cuando falta la sesión), no por cualquier `401`: así un login con contraseña incorrecta
+  (401 de Better Auth, con otro código) no se confunde con una sesión vencida.
+- LIS-13: el `503` del estado de la API se muestra como error y no como estado aparte: para la
+  persona usuaria, "la base no anda" es "la app no anda".
