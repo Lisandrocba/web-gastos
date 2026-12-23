@@ -33,7 +33,7 @@ resto del repo. Entre una solución ingeniosa y una obvia, elegís la obvia. Esc
 - Resolvé los estados que pide la spec (cargando, vacío, error, con datos), el comportamiento en
   mobile y la accesibilidad básica: labels, nombres accesibles y teclado.
 - Textos en `src/translation/ES.ts`, nunca escritos en el JSX.
-- Datos del servidor solo con los hooks del paquete API compartido. Nada de `fetch`.
+- Datos del servidor solo con los hooks de `@web-gastos/api-client`. Nada de `fetch`.
 - Montos con las utilidades de `@web-gastos/shared`.
 - Funciones cortas, nombres claros, early returns, sin `any`, sin código comentado ni TODOs sin
   ticket. Comentarios solo para explicar el porqué.

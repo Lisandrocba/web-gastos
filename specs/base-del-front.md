@@ -105,15 +105,48 @@ pensados para la persona usuaria y no para quien programa.
   - la web lleva a la persona a `/login` sin recargar el documento;
   - descarta los datos de la API que tenía en memoria, para que nada de la sesión anterior quede
     a la vista;
-  - no reintenta el pedido.
-  - Un 401 con otro código (por ejemplo, un error de login de Better Auth) **no** redirige: lo
-    resuelve la pantalla que hizo el pedido, como cualquier otro error.
+  - no reintenta el pedido;
+  - no muestra la notificación de error (ver "Notificaciones de error") y cierra la que hubiera
+    abierta.
+  - Un 401 con otro código (por ejemplo, un error de login de Better Auth) **no** redirige: se
+    muestra la notificación de error con su mensaje, como cualquier otro error.
 - **Mensajes de error.** Ningún error muestra textos técnicos de la API ni en inglés: el mensaje
   sale siempre de la tabla de "Mensajes de error" según el tipo de error.
 - **Código del error.** Cada respuesta de la API trae un identificador único (`x-request-id`).
-  Ante un error del servidor (5xx) o una respuesta inesperada, la pantalla lo muestra como
-  "Código del error: <identificador>", para poder buscarlo en los logs al reportar el problema.
-  En los errores 4xx, de red o de tiempo no se muestra.
+  Ante un error del servidor (5xx) o una respuesta inesperada, la notificación de error lo muestra
+  como "Código del error: <identificador>", para poder buscarlo en los logs al reportar el
+  problema. En los errores 4xx, de red o de tiempo no se muestra.
+
+### Notificaciones de error (LIS-13)
+
+Los errores de la API no se muestran dentro del contenido de la página: aparecen en una
+notificación flotante, abajo de la pantalla.
+
+- **Cuándo aparece.** Sola, sin que cada pantalla tenga que pedirla:
+  - cuando una consulta falla, después de los reintentos automáticos (mientras reintenta se
+    sigue viendo "cargando" y no aparece nada). También cuando falla una consulta que la página
+    repite en segundo plano, por ejemplo al volver a la pestaña;
+  - cuando una acción que modifica datos falla.
+  - **Excepción:** un `401 UNAUTHORIZED` no muestra notificación: lleva a `/login` (ver "Sesión
+    vencida"). Un `401` con otro código sí la muestra, con el mensaje "Tenés que iniciar sesión
+    para continuar.".
+- **Qué muestra.**
+  - Como título, el mensaje de la tabla "Mensajes de error".
+  - Debajo, "Código del error: <identificador>" cuando corresponde (ver "Código del error").
+  - Un botón "Reintentar", solo si el error es de una consulta. Las acciones no lo tienen.
+  - Un botón para cerrarla, cuyo nombre accesible es "Cerrar".
+  - Se anuncia a los lectores de pantalla en cuanto aparece, y está dentro de una región llamada
+    "Notificaciones".
+- **Dónde.** Abajo al centro de la pantalla, flotando sobre el contenido, sin desplazarlo.
+- **Cuánto dura.** No se cierra sola con el tiempo. Se cierra:
+  - al tocar "Cerrar";
+  - al tocar su "Reintentar", que vuelve a hacer la consulta (con sus reintentos automáticos). Si
+    vuelve a fallar, aparece de nuevo;
+  - cuando la consulta que la provocó vuelve a responder bien (por ejemplo, con el "Reintentar"
+    de la pantalla);
+  - cuando la sesión vence y la web lleva a `/login`.
+- **Una a la vez.** Si aparece otro error mientras hay una notificación abierta, la nueva
+  reemplaza a la anterior.
 
 ### Mensajes de error (LIS-13)
 
@@ -138,7 +171,7 @@ El mensaje se elige con la primera fila que corresponda, de arriba hacia abajo:
   propia acá cuando una pantalla los muestre. Mientras no la tengan, se usa el mensaje de su
   status.
 - Con el servidor de desarrollo, si la API está apagada, el reenvío de `/api` responde un `500`
-  sin cuerpo: la pantalla muestra el mensaje de 5xx (no el de "no pudimos conectarnos").
+  sin cuerpo: la notificación muestra el mensaje de 5xx (no el de "no pudimos conectarnos").
 
 ### Paquete compartido
 
@@ -183,24 +216,28 @@ redirección a `/login` por sesión vencida vale para cualquier persona, tenga o
 Debajo de la tarjeta "Monto de ejemplo" (que no cambia), la página consulta el estado de la API
 al abrirse:
 
-| Estado                                       | Qué se ve                                                                                                                                                                                                                                  |
-| -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Cargando (incluye los reintentos)            | Tarjeta "Estado de la API" con un indicador de carga cuyo nombre accesible es "Consultando el estado de la API".                                                                                                                           |
-| Con datos (la API responde `200`)            | Tarjeta "Estado de la API" con el texto "La API y la base de datos están funcionando."                                                                                                                                                     |
-| Error (cualquier error, tras los reintentos) | En lugar de la tarjeta, una alerta de error con el título "No pudimos consultar el estado de la API", el mensaje de la tabla "Mensajes de error", la línea "Código del error: <identificador>" cuando corresponde y un botón "Reintentar". |
-| Vacío                                        | No aplica: la API siempre devuelve un estado.                                                                                                                                                                                              |
+| Estado                                       | Qué se ve                                                                                                                                                                                                                                                                         |
+| -------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Cargando (incluye los reintentos)            | Tarjeta "Estado de la API" con un indicador de carga cuyo nombre accesible es "Consultando el estado de la API".                                                                                                                                                                  |
+| Con datos (la API responde `200`)            | Tarjeta "Estado de la API" con el texto "La API y la base de datos están funcionando."                                                                                                                                                                                            |
+| Error (cualquier error, tras los reintentos) | Tarjeta "Estado de la API" con el texto "No pudimos consultar el estado de la API." y un botón "Reintentar". Además aparece la notificación de error (ver "Notificaciones de error") con el mensaje de la tabla "Mensajes de error" y, cuando corresponde, el "Código del error". |
+| Vacío                                        | No aplica: la API siempre devuelve un estado.                                                                                                                                                                                                                                     |
 
-- La alerta de error se anuncia a los lectores de pantalla en cuanto aparece.
-- Al tocar "Reintentar" se vuelve a ver la tarjeta en "Cargando" (incluidos los reintentos
-  automáticos) y después el resultado nuevo.
+- La página mantiene su estructura en todos los estados: título, texto, tarjeta "Monto de
+  ejemplo" y tarjeta "Estado de la API". No hay alertas dentro de la página: el detalle del error
+  está en la notificación.
+- Al tocar "Reintentar" (en la tarjeta o en la notificación) se vuelve a ver la tarjeta en
+  "Cargando" (incluidos los reintentos automáticos) y después el resultado nuevo. Si sale bien, la
+  notificación se cierra.
 - Si la API responde `503` (la API funciona pero la base de datos no), se ve el estado de error
   con el mensaje de 5xx: no hay un estado intermedio de "funciona a medias".
 - Si la página vuelve a consultar en segundo plano (por ejemplo, al volver a la pestaña) y esa
-  consulta falla, se pasa al estado de error: la tarjeta nunca dice "funcionando" con una
-  respuesta vieja después de una falla.
-- **Mobile:** la tarjeta y la alerta ocupan el ancho disponible; el código del error parte de
-  línea si no entra, sin scroll horizontal. El botón "Reintentar" se puede usar con el dedo y con
-  teclado.
+  consulta falla, se pasa al estado de error y aparece la notificación: la tarjeta nunca dice
+  "funcionando" con una respuesta vieja después de una falla.
+- **Mobile:** las tarjetas ocupan el ancho disponible. La notificación queda abajo al centro,
+  ocupa el ancho de la pantalla menos un margen a cada lado y el código del error parte de línea
+  si no entra, sin scroll horizontal. Los botones "Reintentar" (tarjeta y notificación) y
+  "Cerrar" se pueden usar con el dedo y con teclado.
 
 ### `/login` — Inicio de sesión (lugar reservado, LIS-13)
 
@@ -240,7 +277,7 @@ Páginas:
       entonces se muestra la página de inicio sin recargar el documento.
 - [x] (LIS-12) Dado el `index.html` de la web, entonces el documento tiene `lang="es-AR"` y el
       título "Web Gastos".
-- [ ] (LIS-13) Dada la ruta `/login`, cuando se abre la web, entonces se ve un encabezado de
+- [x] (LIS-13) Dada la ruta `/login`, cuando se abre la web, entonces se ve un encabezado de
       nivel 1 "Iniciar sesión" y el texto "La pantalla para iniciar sesión todavía está en
       construcción.".
 
@@ -268,86 +305,111 @@ Datos remotos:
 
 Conexión con la API:
 
-- [ ] (LIS-13) Dado `yarn dev` con la API y la base levantadas, cuando se abre `/`, entonces la
+- [x] (LIS-13) Dado `yarn dev` con la API y la base levantadas, cuando se abre `/`, entonces la
       tarjeta "Estado de la API" dice "La API y la base de datos están funcionando." y el pedido
       sale a `http://localhost:5173/api/health` (mismo origen), sin pedidos directos al puerto
       3000 _(verificación manual)_.
-- [ ] (LIS-13) Dada la web sin `VITE_API_URL` (o vacía), cuando pide el estado de la API,
+- [x] (LIS-13) Dada la web sin `VITE_API_URL` (o vacía), cuando pide el estado de la API,
       entonces llama a la ruta relativa `/api/health`.
-- [ ] (LIS-13) Dada `VITE_API_URL=https://api.ejemplo.com`, cuando la web pide el estado de la
+- [x] (LIS-13) Dada `VITE_API_URL=https://api.ejemplo.com`, cuando la web pide el estado de la
       API, entonces llama a `https://api.ejemplo.com/api/health`.
-- [ ] (LIS-13) Dado cualquier pedido de la web a la API, cuando sale, entonces viaja con las
+- [x] (LIS-13) Dado cualquier pedido de la web a la API, cuando sale, entonces viaja con las
       cookies de sesión del navegador (también hacia otro origen definido en `VITE_API_URL`).
-- [ ] (LIS-13) Dado un pedido a la API que no responde en 15 segundos, cuando se cumple el
+- [x] (LIS-13) Dado un pedido a la API que no responde en 15 segundos, cuando se cumple el
       plazo, entonces se corta y se trata como "tardó demasiado".
-- [ ] (LIS-13) Dada una respuesta exitosa que no tiene la forma documentada (por ejemplo, el
+- [x] (LIS-13) Dada una respuesta exitosa que no tiene la forma documentada (por ejemplo, el
       estado de la API sin el campo `database`), cuando llega, entonces se trata como "respuesta
       inesperada" y no se muestran sus datos.
 
 Inicio: estado de la API:
 
-- [ ] (LIS-13) Dado que la API todavía no respondió, cuando se abre `/`, entonces se ve la
+- [x] (LIS-13) Dado que la API todavía no respondió, cuando se abre `/`, entonces se ve la
       tarjeta "Estado de la API" con un indicador de carga llamado "Consultando el estado de la
       API".
-- [ ] (LIS-13) Dado que la API responde `200` con `{ "status": "ok", "database": "up" }`, cuando
+- [x] (LIS-13) Dado que la API responde `200` con `{ "status": "ok", "database": "up" }`, cuando
       se abre `/`, entonces la tarjeta "Estado de la API" dice "La API y la base de datos están
       funcionando.".
-- [ ] (LIS-13) Dado que la API responde `500` con `INTERNAL_SERVER_ERROR` y un `x-request-id`
-      en los 3 intentos, cuando se abre `/`, entonces se ve una alerta con "No pudimos consultar
-      el estado de la API", "Tuvimos un problema en el servidor. Intentá de nuevo en unos
-      minutos.", "Código del error: <ese identificador>" y el botón "Reintentar".
-- [ ] (LIS-13) Dado que la API responde `503` con `{ "status": "degraded", "database": "down" }`
-      en los 3 intentos, cuando se abre `/`, entonces se ve la alerta con el mensaje de 5xx.
-- [ ] (LIS-13) Dado que la respuesta es un `500` sin cuerpo JSON (el reenvío de desarrollo con
-      la API apagada), cuando se abre `/`, entonces se ve la alerta con el mensaje de 5xx.
-- [ ] (LIS-13) Dado que el pedido falla por red en los 3 intentos, cuando se abre `/`, entonces
-      la alerta dice "No pudimos conectarnos con el servidor. Revisá tu conexión e intentá de
-      nuevo." y no muestra código del error.
-- [ ] (LIS-13) Dado que la API no responde en 15 segundos en los 3 intentos, cuando se abre `/`,
-      entonces la alerta dice "El servidor tardó demasiado en responder. Intentá de nuevo.".
-- [ ] (LIS-13) Dado que la API responde `200` con un cuerpo que no es JSON, cuando se abre `/`,
-      entonces la alerta dice "Recibimos una respuesta inesperada del servidor. Intentá de nuevo
-      en unos minutos.", muestra el código del error y se hizo **un solo** pedido.
-- [ ] (LIS-13) Dado que la API responde `404` con `ROUTE_NOT_FOUND`, cuando se abre `/`,
-      entonces la alerta dice "No encontramos lo que buscabas.", no muestra código del error y se
-      hizo **un solo** pedido (sin reintentos).
-- [ ] (LIS-13) Dado que el primer intento responde `500` y el segundo `200`, cuando se abre `/`,
+- [x] (LIS-13) Dado que la API responde `500` con `INTERNAL_SERVER_ERROR` y un `x-request-id`
+      en los 3 intentos, cuando se abre `/`, entonces la tarjeta "Estado de la API" dice "No
+      pudimos consultar el estado de la API." con un botón "Reintentar", y aparece la
+      notificación de error con "Tuvimos un problema en el servidor. Intentá de nuevo en unos
+      minutos.", "Código del error: <ese identificador>" y su propio botón "Reintentar".
+- [x] (LIS-13) Dado que la API falla en los 3 intentos, cuando se abre `/`, entonces se siguen
+      viendo el título "Web Gastos", el texto de bienvenida y la tarjeta "Monto de ejemplo", y el
+      único aviso de error es la notificación (no hay alertas dentro de la página).
+- [x] (LIS-13) Dado que la API responde `503` con `{ "status": "degraded", "database": "down" }`
+      en los 3 intentos, cuando se abre `/`, entonces la notificación muestra el mensaje de 5xx.
+- [x] (LIS-13) Dado que la respuesta es un `500` sin cuerpo JSON (el reenvío de desarrollo con
+      la API apagada), cuando se abre `/`, entonces la notificación muestra el mensaje de 5xx.
+- [x] (LIS-13) Dado que el pedido falla por red en los 3 intentos, cuando se abre `/`, entonces
+      la notificación dice "No pudimos conectarnos con el servidor. Revisá tu conexión e intentá
+      de nuevo." y no muestra código del error.
+- [x] (LIS-13) Dado que la API no responde en 15 segundos en los 3 intentos, cuando se abre `/`,
+      entonces la notificación dice "El servidor tardó demasiado en responder. Intentá de
+      nuevo.".
+- [x] (LIS-13) Dado que la API responde `200` con un cuerpo que no es JSON, cuando se abre `/`,
+      entonces la notificación dice "Recibimos una respuesta inesperada del servidor. Intentá de
+      nuevo en unos minutos.", muestra el código del error y se hizo **un solo** pedido.
+- [x] (LIS-13) Dado que la API responde `404` con `ROUTE_NOT_FOUND`, cuando se abre `/`,
+      entonces la notificación dice "No encontramos lo que buscabas.", no muestra código del error
+      y se hizo **un solo** pedido (sin reintentos).
+- [x] (LIS-13) Dado que el primer intento responde `500` y el segundo `200`, cuando se abre `/`,
       entonces se termina viendo "La API y la base de datos están funcionando." sin que aparezca
-      la alerta.
-- [ ] (LIS-13) Dada la alerta de error, cuando se toca "Reintentar" y la API ya responde `200`,
-      entonces se ve el indicador de carga y después "La API y la base de datos están
-      funcionando.".
+      la notificación de error.
+- [x] (LIS-13) Dada la tarjeta "Estado de la API" en error, cuando se toca su "Reintentar" y la
+      API ya responde `200`, entonces se ve el indicador de carga, después "La API y la base de
+      datos están funcionando." y la notificación de error se cerró.
+- [x] (LIS-13) Dada la notificación de error de la consulta del estado de la API, cuando se toca
+      su "Reintentar" y la API ya responde `200`, entonces la notificación se cierra, la tarjeta
+      muestra el indicador de carga y después "La API y la base de datos están funcionando.".
 - [ ] (LIS-13) Dado `yarn dev:web` sin la API levantada, cuando se abre `/`, entonces, después
-      de los reintentos, se ve la alerta con el mensaje de 5xx y el resto de la página sigue
-      funcionando _(verificación manual)_.
-- [ ] (LIS-13) Dado `yarn dev` con Postgres apagado, cuando se abre `/`, entonces se ve la
-      alerta con el mensaje de 5xx y un "Código del error" que aparece en los logs de la API
+      de los reintentos, aparece la notificación con el mensaje de 5xx abajo al centro y el resto
+      de la página sigue funcionando _(verificación manual)_.
+- [ ] (LIS-13) Dado `yarn dev` con Postgres apagado, cuando se abre `/`, entonces la notificación
+      muestra el mensaje de 5xx y un "Código del error" que aparece en los logs de la API
       _(verificación manual)_.
-- [ ] (LIS-13) Dada la alerta de error en un celular (360 px de ancho), tema claro y oscuro,
-      entonces se lee completa, sin scroll horizontal, y "Reintentar" se puede usar con teclado
-      con foco visible _(verificación manual)_.
+
+Notificaciones de error:
+
+- [x] (LIS-13) Dada una consulta que falla, cuando aparece la notificación de error, entonces se
+      anuncia a los lectores de pantalla y está dentro de la región "Notificaciones".
+- [x] (LIS-13) Dada la notificación de error abierta, cuando pasan más de 5 segundos sin
+      tocarla, entonces sigue en pantalla.
+- [x] (LIS-13) Dada la notificación de error abierta, cuando se toca "Cerrar", entonces se cierra.
+- [x] (LIS-13) Dada la notificación de error de una consulta, cuando la página vuelve a consultar
+      en segundo plano y esa consulta falla otra vez, entonces la notificación vuelve a aparecer.
+- [x] (LIS-13) Dada cualquier pantalla, cuando una acción que modifica datos falla (por ejemplo
+      con `500`), entonces aparece la notificación con el mensaje de la tabla y sin botón
+      "Reintentar".
+- [x] (LIS-13) Dada una notificación de error abierta, cuando falla otro pedido, entonces se ve
+      solo la notificación nueva.
+- [x] (LIS-13) Dada una notificación de error en un celular (360 px de ancho), en tema claro y
+      oscuro, entonces aparece abajo al centro, se lee completa (con el código del error partido
+      de línea si no entra), sin scroll horizontal, y "Reintentar" y "Cerrar" se pueden usar con
+      teclado con foco visible _(verificación manual)_.
 
 Mensajes de error:
 
-- [ ] (LIS-13) Dado cada caso de la tabla "Mensajes de error", cuando una pantalla muestra ese
+- [x] (LIS-13) Dado cada caso de la tabla "Mensajes de error", cuando una pantalla muestra ese
       error, entonces el mensaje es exactamente el de la tabla (y para un código que la web no
       conoce, el de su status).
-- [ ] (LIS-13) Dado un error de la API con un mensaje técnico (por ejemplo `ROUTE_NOT_FOUND` con
+- [x] (LIS-13) Dado un error de la API con un mensaje técnico (por ejemplo `ROUTE_NOT_FOUND` con
       "No existe la ruta GET /api/x"), cuando se muestra, entonces se ve el mensaje de la tabla y
       no el de la API.
 
 Sesión vencida:
 
-- [ ] (LIS-13) Dada cualquier pantalla, cuando una consulta a la API responde
+- [x] (LIS-13) Dada cualquier pantalla, cuando una consulta a la API responde
       `401 UNAUTHORIZED`, entonces se muestra la página `/login` ("Iniciar sesión") sin recargar
       el documento.
-- [ ] (LIS-13) Dada cualquier pantalla, cuando una acción que modifica datos responde
+- [x] (LIS-13) Dada cualquier pantalla, cuando una acción que modifica datos responde
       `401 UNAUTHORIZED`, entonces se muestra la página `/login`.
-- [ ] (LIS-13) Dada una respuesta `401 UNAUTHORIZED`, cuando la web redirige a `/login`,
-      entonces descartó los datos de la API que tenía en memoria y no reintentó el pedido.
-- [ ] (LIS-13) Dada una respuesta `401` con un código distinto de `UNAUTHORIZED`, cuando llega,
-      entonces la web no redirige y la pantalla muestra "Tenés que iniciar sesión para
-      continuar.".
+- [x] (LIS-13) Dada una respuesta `401 UNAUTHORIZED`, cuando la web redirige a `/login`,
+      entonces descartó los datos de la API que tenía en memoria, no reintentó el pedido y no hay
+      ninguna notificación de error a la vista.
+- [x] (LIS-13) Dada una respuesta `401` con un código distinto de `UNAUTHORIZED`, cuando llega,
+      entonces la web no redirige y aparece la notificación de error con "Tenés que iniciar sesión
+      para continuar.".
 
 Paquete compartido:
 
@@ -358,7 +420,7 @@ Paquete compartido:
       número entero de centavos".
 - [x] (LIS-12) Dado el código de la web que usa tipos del paquete compartido (por ejemplo el tipo
       `Money`), cuando se corre `yarn typecheck`, entonces pasa.
-- [ ] (LIS-13) Dado el esquema del estado de la API en `@web-gastos/shared`, cuando la API
+- [x] (LIS-13) Dado el esquema del estado de la API en `@web-gastos/shared`, cuando la API
       documenta `GET /api/health` en `/docs` y la web valida su respuesta, entonces los dos usan
       ese mismo esquema y `/docs` sigue mostrando la misma respuesta que antes.
 
@@ -376,13 +438,13 @@ Calidad:
 - [x] (LIS-12) Dado `apps/web/CLAUDE.md` (y el `CLAUDE.md` de la raíz), cuando se busca cómo se organiza el front, entonces están
       documentados el stack, la estructura de carpetas de `apps/web/src`, dónde y cómo se escriben
       sus tests y los comandos para levantarla.
-- [ ] (LIS-13) Dado el repo, cuando se corren `yarn lint`, `yarn typecheck`, `yarn test:coverage`,
+- [x] (LIS-13) Dado el repo, cuando se corren `yarn lint`, `yarn typecheck`, `yarn test:coverage`,
       `yarn build` y `yarn format:check` desde la raíz, entonces incluyen el paquete del cliente
       HTTP y pasan, con los tests corriendo sin la API levantada.
-- [ ] (LIS-13) Dado `apps/web/CLAUDE.md`, cuando se busca cómo consumir un endpoint nuevo desde
+- [x] (LIS-13) Dado `apps/web/CLAUDE.md`, cuando se busca cómo consumir un endpoint nuevo desde
       una pantalla, entonces está documentado dónde se define la forma de la respuesta, dónde va
       la consulta y cómo se simulan las respuestas en los tests.
-- [ ] (LIS-13) Dado el README, cuando se busca cómo apuntar la web a otra API, entonces están
+- [x] (LIS-13) Dado el README, cuando se busca cómo apuntar la web a otra API, entonces están
       documentados `VITE_API_URL` y el reenvío de `/api` en desarrollo.
 
 Entorno:
@@ -413,13 +475,13 @@ importa de ahí y su documentación en `/docs` no cambia.
 
 Sin errores nuevos. Lo que la web hace con cada respuesta que puede recibir:
 
-| Endpoint      | Status | Code                    | Qué hace la web                                                     |
-| ------------- | ------ | ----------------------- | ------------------------------------------------------------------- |
-| `/api/health` | 503    | — (cuerpo de estado)    | Reintenta y después muestra el error de 5xx con su código del error |
-| Cualquiera    | 401    | `UNAUTHORIZED`          | Lleva a `/login`, descarta los datos en memoria, no reintenta       |
-| Cualquiera    | 404    | `ROUTE_NOT_FOUND`       | Muestra "No encontramos lo que buscabas.", no reintenta             |
-| Cualquiera    | 400    | `VALIDATION_ERROR`      | Muestra su mensaje de la tabla, no reintenta                        |
-| Cualquiera    | 500    | `INTERNAL_SERVER_ERROR` | Reintenta y después muestra el error de 5xx con su código del error |
+| Endpoint      | Status | Code                    | Qué hace la web                                                                 |
+| ------------- | ------ | ----------------------- | ------------------------------------------------------------------------------- |
+| `/api/health` | 503    | — (cuerpo de estado)    | Reintenta y después muestra la notificación de 5xx con su código del error      |
+| Cualquiera    | 401    | `UNAUTHORIZED`          | Lleva a `/login`, descarta los datos en memoria, no reintenta, sin notificación |
+| Cualquiera    | 404    | `ROUTE_NOT_FOUND`       | Notificación "No encontramos lo que buscabas.", no reintenta                    |
+| Cualquiera    | 400    | `VALIDATION_ERROR`      | Notificación con su mensaje de la tabla, no reintenta                           |
+| Cualquiera    | 500    | `INTERNAL_SERVER_ERROR` | Reintenta y después muestra la notificación de 5xx con su código del error      |
 
 ## Modelo de datos
 
@@ -432,8 +494,6 @@ Sin cambios.
   que su sesión venció: lo define LIS-22.
 - Errores de los endpoints de Better Auth (`/api/auth/*`), que tienen otra forma de cuerpo: los
   resuelve LIS-22 al armar el login.
-- Notificaciones emergentes (`Toaster` de millo-ui) para errores de acciones: se montan con la
-  primera pantalla que tenga acciones que modifican datos.
 - Configurar el despliegue (reenvío `/api/*` en el hosting de la web, dominios, variables de
   producción).
 - Detectar si el navegador está sin conexión antes de pedir, o pausar las consultas sin
@@ -451,29 +511,7 @@ Sin cambios.
 
 ## Dudas abiertas
 
-LIS-13. La spec ya está escrita con la opción recomendada de cada una; si se elige otra, cambia lo
-que se indica.
-
-1. **Dirección de la API.** A (recomendada): mismo origen, con reenvío de `/api` en desarrollo y
-   en el hosting; `VITE_API_URL` opcional. B: la API en un subdominio (`api.x.com`) con
-   `VITE_API_URL` obligatoria; la API tendría que exponer `x-request-id` por CORS para poder
-   mostrar el código del error. Cambia "Conexión con la API" y el primer criterio.
-2. **Mensajes de error.** A (recomendada): la web define todos los textos (tabla "Mensajes de
-   error"). B: usar el mensaje que manda la API cuando viene en la forma estándar, y la tabla
-   solo para red, tiempo y casos sin mensaje. Cambia la tabla y el criterio de mensajes técnicos.
-3. **Sesión vencida hoy.** A (recomendada): `/login` como lugar reservado. B: redirigir a
-   `/login` sin crear la ruta (se vería "Página no encontrada" hasta LIS-22). C: no redirigir
-   hasta LIS-22. Cambia la pantalla `/login` y los criterios de sesión vencida.
-4. **Código del error.** A (recomendada): solo en 5xx y respuestas inesperadas. B: en todos los
-   errores que lo traigan. C: nunca. Cambia la regla "Código del error" y los criterios de la
-   alerta.
-5. **Notificaciones para errores de acciones.** A (recomendada): no en esta HU. B: montar ya las
-   notificaciones emergentes y mostrar ahí cualquier error de una acción. Cambia "Fuera de
-   alcance".
-6. **Forma de las respuestas.** A (recomendada): se define una vez en `@web-gastos/shared`, la
-   usan la API y la web, y la web la valida al recibirla. B: se genera desde la documentación de
-   la API (`/docs`). C: la web la escribe por su cuenta y no la valida. Con C se caen el criterio
-   de "respuesta exitosa sin la forma documentada" y el del esquema compartido.
+Sin dudas abiertas.
 
 ## Decisiones
 
@@ -519,3 +557,52 @@ que se indica.
   (401 de Better Auth, con otro código) no se confunde con una sesión vencida.
 - LIS-13: el `503` del estado de la API se muestra como error y no como estado aparte: para la
   persona usuaria, "la base no anda" es "la app no anda".
+- LIS-13: la web llama a la API en su **mismo origen** (reenvío de `/api` en desarrollo y en el
+  hosting), con `VITE_API_URL` opcional para apuntar a otra dirección: la cookie de sesión es de
+  primera parte, el navegador no hace pedidos CORS y el `x-request-id` se puede leer sin cambiar
+  la API. Se descartó la API en un subdominio, que obligaba a exponer esa cabecera por CORS.
+- LIS-13: la web define **todos** los mensajes de error (tabla "Mensajes de error") y nunca
+  muestra el mensaje que manda la API: algunos son técnicos (por ejemplo "No existe la ruta
+  GET /api/x"). Un código de negocio nuevo usa el mensaje de su status hasta que tenga su fila.
+- LIS-13: mientras no exista el login (LIS-22), la sesión vencida lleva a `/login`, que queda como
+  lugar reservado con "Iniciar sesión": el criterio de la HU se cumple de punta a punta y LIS-22
+  solo reemplaza el contenido. Se descartaron redirigir a una ruta inexistente (se vería "Página
+  no encontrada") y no redirigir hasta LIS-22.
+- LIS-13: el "Código del error" se muestra solo en errores del servidor (5xx) y respuestas
+  inesperadas, que es cuando sirve para buscarlo en los logs; en los errores 4xx, de red o de
+  tiempo el mensaje se explica solo y el código sería ruido.
+- LIS-13: **se revierte** la decisión de dejar las notificaciones emergentes para más adelante.
+  A pedido del usuario, los errores de la API se muestran en una notificación flotante, abajo al
+  centro de la pantalla, y no en una alerta que forma parte del contenido de la página. Aparece
+  sola para cualquier consulta o acción que falla, menos el `401 UNAUTHORIZED`, que lleva a
+  `/login`. Queda abierta hasta que la cierren, y lleva "Reintentar" cuando se puede reintentar.
+  La tarjeta "Estado de la API" mantiene su lugar y su estructura en el error ("No pudimos
+  consultar el estado de la API." y "Reintentar"). El detalle del error va en la notificación.
+- LIS-13: el botón para cerrar la notificación se llama "Cerrar" y la región donde aparecen,
+  "Notificaciones": son los nombres que ya trae millo-ui 1.1.0, en español, y no hace falta
+  cambiarlos.
+- LIS-13: la forma de las respuestas de la API se define una sola vez en `@web-gastos/shared`, la
+  usan la API y la web, y la web la valida al recibirla: hay una sola fuente de verdad y un
+  desajuste entre front y back se ve como "respuesta inesperada" en vez de datos rotos. Se
+  descartaron generarla desde `/docs` (otra herramienta y un paso de generación) y escribirla
+  aparte en la web sin validarla.
+- LIS-13: el título de la notificación es el mensaje de la tabla "Mensajes de error", con el
+  "Código del error" debajo cuando corresponde. No suma textos nuevos y es igual para todas las
+  pantallas, y qué falló lo dice la pantalla (la tarjeta "No pudimos consultar el estado de la
+  API."). Se descartaron un título propio por consulta y un título genérico fijo.
+- LIS-13: la notificación se cierra con su "Reintentar", cuando la consulta que la provocó vuelve a
+  responder bien (también si se reintentó desde la pantalla) y al ir a `/login` por sesión
+  vencida. Así nunca queda un error a la vista con la pantalla ya funcionando. Se descartaron
+  cerrarla apenas se toca "Reintentar" en la pantalla y cerrarla solo con "Cerrar".
+- LIS-13: las consultas que fallan en segundo plano también muestran la notificación, porque la
+  tarjeta pasa a error y el detalle solo está en la notificación, aunque pueda volver a aparecer
+  cada vez que se vuelve a la pestaña con la API caída. Se descartó mostrarla solo en la primera
+  carga.
+- LIS-13: la notificación lleva "Reintentar" en toda consulta que falla, sea cual sea el error,
+  igual que la tarjeta, y nunca en acciones: repetir una acción desde la notificación la haría
+  por fuera de la pantalla que la pidió. Se descartaron ofrecerlo solo en errores que pueden
+  pasar solos (red, tiempo, 5xx, respuesta inesperada) y ofrecerlo también en acciones.
+- LIS-13: el "Código del error" se corta de línea en los guiones del identificador sin estilos
+  propios: a 360 px de ancho, en tema claro y oscuro, la notificación de millo-ui 1.1.0 se lee
+  completa y sin scroll horizontal. Por eso no se agregó el CSS que se había previsto para forzar
+  el corte.

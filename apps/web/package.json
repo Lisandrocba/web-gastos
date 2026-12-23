@@ -16,6 +16,7 @@
     "@fontsource/roboto": "^5.3.1",
     "@tanstack/react-query": "^5.108.9",
     "@tanstack/react-router": "^1.171.0",
+    "@web-gastos/api-client": "workspace:*",
     "@web-gastos/shared": "workspace:*",
     "millo-ui": "^1.1.0",
     "react": "^19.3.1",

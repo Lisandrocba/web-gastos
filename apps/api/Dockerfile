@@ -22,10 +22,12 @@ COPY package.json yarn.lock .yarnrc.yml ./
 COPY packages/shared/package.json packages/shared/
 COPY apps/api/package.json apps/api/prisma.config.ts apps/api/
 COPY apps/api/prisma apps/api/prisma
-# El yarn.lock ya tiene el workspace de la web (LIS-12): sin su package.json acá, `--immutable`
-# falla porque Yarn no puede confirmar que el lock sigue representando todos los workspaces. Esta
-# imagen es solo de la API: la web no se construye ni se sirve desde acá.
+# El yarn.lock ya tiene los workspaces de la web y del cliente HTTP (LIS-12 y LIS-13): sin sus
+# package.json acá, `--immutable` falla porque Yarn no puede confirmar que el lock sigue
+# representando todos los workspaces. Esta imagen es solo de la API: ninguno de los dos se
+# construye ni se sirve desde acá.
 COPY apps/web/package.json apps/web/
+COPY packages/api-client/package.json packages/api-client/
 RUN yarn install --immutable
 
 FROM deps AS dev

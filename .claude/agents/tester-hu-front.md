@@ -27,10 +27,11 @@ test lo diga. El coverage es la consecuencia. Escribís en español (Argentina).
   ignoran.
 - **Hooks**: con `renderHook`, mirando lo que devuelven, no cómo lo calculan.
 - **Componentes y modales**: con `render`. Lo que se ve según las props y qué pasa al interactuar.
-- **Páginas**: con `renderApp(path)`. Los estados cargando, vacío, error y con datos, lo que ve
-  cada rol y el flujo completo que describe la spec.
-- **Datos remotos**: se simulan en el borde (los hooks o el cliente del paquete API compartido),
-  nunca dentro del componente que se prueba.
+- **Páginas**: con `renderApp(path, { fetch })`. Los estados cargando, vacío, error y con datos,
+  lo que ve cada rol y el flujo completo que describe la spec.
+- **Datos remotos**: se simulan en el borde, con un `fetch` falso de
+  `@web-gastos/api-client/testing` (`createFetchMock`, `jsonResponse`, ...), nunca dentro del
+  componente que se prueba.
 - Buscá por rol, label y texto visible. `data-testid` solo si no hay otra forma, y explicá por qué.
 - Los textos esperados van literales, como los dice la spec; no los compares contra `ES`.
 - Datos mock tipados en el `mocks/` de la unidad (o en `src/mocks` si los usan varias), no inline.

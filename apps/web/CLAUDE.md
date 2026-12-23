@@ -111,10 +111,24 @@ pages/
    que exporta. Exports con nombre, sin `default`.
 6. **Dependencias entre capas:** `pages/components/modals` → `hooks/store/machines` → `domain`.
    `domain/` y `machines/` no importan nada de UI ni de infraestructura.
-7. **Acceso a datos:** la app no hace `fetch`; los datos se consumen con los hooks de TanStack
-   Query del paquete API compartido del monorepo. **Ese paquete todavía no existe**: lo define la
-   HU del cliente HTTP (LIS-13). Hasta entonces, una HU que necesite datos de la API está
-   bloqueada por esa.
+7. **Acceso a datos:** la app no hace `fetch`; los datos se consumen con los hooks de
+   `@web-gastos/api-client` (`packages/api-client`), el cliente HTTP único hacia la API (pensado
+   para reusarse en una futura app mobile). Para consumir un endpoint nuevo desde una pantalla:
+   - La forma de su respuesta exitosa es un esquema Zod en `@web-gastos/shared`: lo usan la API
+     (para documentar `/docs`) y el cliente (para validarla al recibirla; si no coincide, se trata
+     como "respuesta inesperada").
+   - La consulta (o mutación) va en `@web-gastos/api-client`, como un hook que toma el cliente por
+     contexto con `useApiClient` (ver `health.queries.ts` y `useHealth` como ejemplo).
+   - La pantalla **no muestra el error**: solo resuelve sus propios estados de cargando, con datos
+     y error (por ejemplo, "No pudimos consultar el estado de la API." y un botón "Reintentar" en
+     la tarjeta). El detalle del error aparece solo en la notificación flotante (`toast` de
+     millo-ui), que dispara sola `helpers/apiErrorToast` desde `createQueryClient` ante cualquier
+     consulta o acción que falla. El mensaje sale de `utils/describeApiError`, que nunca muestra
+     el mensaje técnico de la API (ver `specs/base-del-front.md`, "Mensajes de error" y
+     "Notificaciones de error").
+   - En los tests, se simula la API con un `fetch` falso de `@web-gastos/api-client/testing`
+     (`createFetchMock`, `jsonResponse`, `textResponse`, `networkFailure`, `pendingResponse`),
+     pasado a `renderApp(path, { fetch })`. Sin MSW: el cliente recibe `fetch` por parámetro.
 8. **Profundidad máxima:** hasta 3 niveles de `components/` anidados. Si hace falta más, extraer a
    `src/components/`.
 
@@ -182,9 +196,20 @@ plan. No se agregan "por las dudas".
   `vitest` (sin globals).
 - Se busca por rol y texto visible (`getByRole('heading', { name: ... })`), nunca por clases ni
   estructura del DOM.
-- **Páginas:** con `renderApp(path)` de `src/mocks` (la app completa, con router en memoria y
-  `QueryClient` propios).
+- **Páginas:** con `renderApp(path, { fetch })` de `src/mocks` (la app completa, con router en
+  memoria, cliente HTTP y `QueryClient` propios). `fetch` es opcional: por defecto responde que la
+  API está funcionando; para otro caso, se pasa un `fetch` falso de
+  `@web-gastos/api-client/testing`.
 - **Componentes y modales:** con `render`. **Hooks:** con `renderHook`.
+- **Notificaciones de error:** el `toast` de millo-ui vive en un store global de módulo que
+  sobrevive entre tests del mismo archivo, y un toast cerrado no sale del DOM hasta que termina su
+  animación de salida (jsdom no las corre). `setupTests.ts` limpia el store después de cada test
+  con `resetToasts()` (de `src/mocks`), que necesita el `Toaster` todavía montado: como Vitest
+  corre los `afterEach` en orden inverso al de registro, `resetToasts` se registra **después** de
+  `cleanup` para correr **antes**. `finishToastAnimations()` dispara `animationend` y
+  `webkitAnimationEnd` (jsdom no define `window.AnimationEvent`, así que React escucha el nombre
+  con prefijo) para que millo-ui saque el toast del store. Un test que comprueba que un toast "se
+  cerró" llama primero a `finishToastAnimations()`.
 - **`domain/`, `machines/`, `utils/`:** tests unitarios directos, sin renderizar nada.
 - El texto esperado se escribe literal en la aserción (`'Página no encontrada'`), como lo dice la
   spec: comparar contra `ES` no detecta un texto mal escrito. Los datos de prueba van en `mocks/`.

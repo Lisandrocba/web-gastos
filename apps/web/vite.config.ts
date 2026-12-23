@@ -5,6 +5,13 @@ import { defineConfig } from 'vitest/config'
 const WEB_PORT = 5173
 
 /**
+ * La web llama a la API en su mismo origen (ver `specs/base-del-front.md`, "Conexión con la
+ * API" y `docs/adr/0014-api-en-el-mismo-origen.md`): en desarrollo, Vite reenvía todo lo que
+ * empieza con `/api` a la API, que corre en este puerto.
+ */
+const API_DEV_TARGET = 'http://localhost:3000'
+
+/**
  * Umbrales de coverage (ver docs/adr/0012-estructura-del-front.md):
  * - 80 % global.
  * - 90 % en la lógica pura (domain, machines y utils), que es donde viven las reglas.
@@ -17,6 +24,9 @@ export default defineConfig({
   server: {
     port: WEB_PORT,
     strictPort: true,
+    proxy: {
+      '/api': API_DEV_TARGET,
+    },
   },
   test: {
     environment: 'jsdom',
