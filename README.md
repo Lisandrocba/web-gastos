@@ -32,6 +32,25 @@ yarn dev:web      # solo la web
 Sin Node en la PC, o para probar la imagen: `yarn docker:up` levanta Postgres y la API en
 contenedores (misma URL; no recarga al guardar, se reconstruye con cada `docker:up`).
 
+### Apuntar la web a otra API
+
+Por defecto, la web llama a la API en su **mismo origen**, con rutas relativas (`/api/...`): en
+desarrollo, Vite reenvía todo lo que empieza con `/api` a `http://localhost:3000`
+(`server.proxy` en `apps/web/vite.config.ts`), así que `yarn dev:web` sin la API levantada
+muestra un error de servidor (no de red) en las pantallas que la consultan. En producción, el
+hosting de la web tiene que reenviar `/api/*` de la misma forma.
+
+Para que la web llame a otra dirección (por ejemplo, una API ya desplegada), copiá
+`apps/web/.env.example` a `apps/web/.env` y completá `VITE_API_URL`:
+
+```bash
+cp apps/web/.env.example apps/web/.env
+# VITE_API_URL=https://api.ejemplo.com
+```
+
+Vacía o sin definir equivale a "mismo origen". Ver `specs/base-del-front.md` ("Conexión con la
+API") y [ADR 0014](docs/adr/0014-api-en-el-mismo-origen.md).
+
 ### Scripts de Docker
 
 | Script                                   | Qué hace                                                                                                                      |

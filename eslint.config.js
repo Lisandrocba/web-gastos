@@ -48,5 +48,19 @@ export default tseslint.config(
       ...reactRefresh.configs.vite.rules,
     },
   },
+  {
+    // `@web-gastos/api-client` usa hooks de React (useHealth, useApiClient) pero no es una app
+    // de Vite: sin react-refresh.
+    files: ['packages/api-client/**/*.{ts,tsx}'],
+    plugins: {
+      'react-hooks': reactHooks,
+    },
+    languageOptions: {
+      globals: globals.browser,
+    },
+    rules: {
+      ...reactHooks.configs.flat.recommended.rules,
+    },
+  },
   prettier,
 )

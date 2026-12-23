@@ -27,6 +27,7 @@ apps/
   web/          Front (Vite + React)
 packages/
   shared/       Constantes, tipos y utilidades que usan el front y el back
+  api-client/   Cliente HTTP único de la web (y de una futura app mobile) hacia la API
 specs/          Una spec en markdown por funcionalidad
 docs/adr/       Decisiones de arquitectura
 .claude/        Comandos /implementar-hu-back (back) y /implementar-hu-front (front), con sus agentes

@@ -18,3 +18,5 @@ si la decisión cambia, se escribe uno nuevo que lo reemplaza.
 | [0010](0010-montos-como-enteros-en-unidades-menores.md) | Montos como enteros en unidades menores       | Aceptada |
 | [0011](0011-stack-del-front.md)                         | Stack del front                               | Aceptada |
 | [0012](0012-estructura-del-front.md)                    | Estructura del front y ubicación de sus tests | Aceptada |
+| [0013](0013-paquete-api-client.md)                      | Paquete `@web-gastos/api-client`              | Aceptada |
+| [0014](0014-api-en-el-mismo-origen.md)                  | La web llama a la API en su mismo origen      | Aceptada |

@@ -30,7 +30,7 @@ tests. Producís dos cosas, en este orden:
    pantallas (composición, textos, estados), no para la API de los componentes. Si difieren,
    manda el paquete: anotá la diferencia en el plan.
 4. Si la HU usa datos, verificá que los endpoints existan (`apps/api/src/modules`) y que haya
-   hooks en el paquete API compartido. Si falta algo, es un **bloqueo**: reportalo primero, con
+   hooks en `@web-gastos/api-client`. Si falta algo, es un **bloqueo**: reportalo primero, con
    tu recomendación. No inventes endpoints.
 5. Entendé la HU: qué pide, para quién, y qué queda implícito. Mapeá cada criterio de aceptación
    a comportamiento visible.
