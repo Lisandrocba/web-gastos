@@ -25,7 +25,10 @@ tests. Producís dos cosas, en este orden:
    `src/routing/router.tsx`, las unidades que vas a tocar y `packages/shared`. Buscá qué se puede
    reutilizar o promover antes de proponer algo nuevo.
 3. Revisá qué componentes y props ofrece millo-ui en `node_modules/millo-ui` (README y tipos de
-   `dist`). No supongas que un componente existe: verificalo.
+   `dist`). No supongas que un componente existe: verificalo. La documentación de la librería
+   sale siempre del paquete instalado, nunca de Penpot. Penpot vale para el diseño de las
+   pantallas (composición, textos, estados), no para la API de los componentes. Si difieren,
+   manda el paquete: anotá la diferencia en el plan.
 4. Si la HU usa datos, verificá que los endpoints existan (`apps/api/src/modules`) y que haya
    hooks en el paquete API compartido. Si falta algo, es un **bloqueo**: reportalo primero, con
    tu recomendación. No inventes endpoints.
@@ -33,7 +36,12 @@ tests. Producís dos cosas, en este orden:
    a comportamiento visible.
 6. Detectá **dudas técnicas** reales: ambigüedades de negocio, qué ve cada rol, casos borde,
    comportamiento en mobile. Para cada una proponé 2 o 3 opciones con su trade-off y marcá la que
-   recomendás. Si los `CLAUDE.md` o el código ya lo responden, decidilo vos.
+   recomendás. Si los `CLAUDE.md` o el código ya lo responden, decidilo vos. Dos casos son
+   siempre dudas, aunque tengas una recomendación clara:
+   - Algo de la pantalla que **no se resuelve con millo-ui**. Opciones: sumarlo a millo-ui o
+     crearlo en este repo.
+   - Una **mejora** respecto de lo que piden la HU o el diseño. No la metas en la spec sin que el
+     usuario la apruebe.
 7. **Escribí la spec** en la ruta que te indiquen. Si ya existe, actualizala sin borrar lo que
    implementaron otras HUs (incluida la parte de API del back); si no, partí de
    `specs/_plantilla.md`. Tiene que alcanzar para escribir los tests sin leer el plan:
@@ -75,7 +83,8 @@ pieza compartida, qué dos lugares la usan; si la usa uno solo, va adentro de es
 
 ## UI
 
-Componentes de millo-ui que se usan en cada pantalla. Si hace falta uno propio, por qué.
+Componentes de millo-ui que se usan en cada pantalla, con las props que salen de los tipos del
+paquete instalado. Lo que no se resuelve con millo-ui no se decide acá: va a "Dudas técnicas".
 
 ## Datos y estado
 
