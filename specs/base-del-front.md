@@ -57,7 +57,7 @@ pensados para la persona usuaria y no para quien programa.
   espaciados, tipografía) y los estilos de todos sus componentes. No hay otra herramienta de
   estilos (ni Tailwind ni CSS-in-JS).
 - Toda la app queda dentro del sistema de temas de millo-ui con el tema `system`, que sigue la
-  preferencia de claro u oscuro del sistema operativo. Elegir el tema a mano es de LIS-14.
+  preferencia de claro u oscuro del sistema operativo. Elegir el tema a mano queda para otra HU (ver [layout base](layout-base.md)).
 - Las fuentes de los design tokens las sirve la propia web, sin pedir nada a otros dominios:
   - **Inter** (títulos y casi todos los componentes de millo-ui) en los pesos 400, 500 y 600,
     que son los que usan los componentes.
@@ -245,6 +245,7 @@ al abrirse:
   en construcción.". Sin formulario ni links.
 - Es adonde lleva la sesión vencida. LIS-22 reemplaza su contenido por la pantalla real.
 - **Mobile:** sin cambios.
+- (LIS-14) Se muestra dentro del layout público (ver [layout base](layout-base.md)).
 
 ## Criterios de aceptación
 
@@ -498,10 +499,12 @@ Sin cambios.
   producción).
 - Detectar si el navegador está sin conexión antes de pedir, o pausar las consultas sin
   conexión.
-- Layout base, navegación general, responsive y selector de tema claro/oscuro (LIS-14).
+- Layout base, navegación general y responsive (LIS-14, ver
+  [layout base](layout-base.md)).
 - Ajustes propios de la CI del front (LIS-15). Ver "Decisiones" sobre lo que ya entra solo.
 - Usar Roboto como fuente base del documento: hoy ningún componente de millo-ui la usa; queda
-  declarada para cuando el layout (LIS-14) la aplique.
+  declarada para cuando el layout (LIS-14) la aplique. (LIS-14) La aplica: ver
+  [layout base](layout-base.md), "Tipografía".
 - Herramientas de desarrollo de TanStack Query y del router.
 - Despliegue de la web y su imagen de Docker.
 - Recarga automática de la web cuando cambia el paquete compartido: como hoy en la API, hay que

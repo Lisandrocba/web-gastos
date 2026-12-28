@@ -3,7 +3,7 @@ import { createApiClient } from '@web-gastos/api-client'
 import type { QueryClient } from '@tanstack/react-query'
 import { act, render, screen, within } from '@testing-library/react'
 import { toast } from 'millo-ui'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { renderApp } from '../../../mocks/index.ts'
 import { createQueryClient } from '../../../utils/createQueryClient/index.ts'
@@ -102,5 +102,74 @@ describe('AppProviders', () => {
 
     expect(within(region).getByText('notificación de prueba')).toBeInTheDocument()
     expect(['light', 'dark']).toContain(region.getAttribute('data-theme'))
+  })
+
+  it('la pantalla de inicio de sesión también queda dentro del tema de millo-ui', async () => {
+    renderApp('/login')
+
+    const heading = await screen.findByRole('heading', { level: 1, name: 'Iniciar sesión' })
+    const themedAncestor = heading.closest('[data-theme]')
+
+    expect(themedAncestor).not.toBeNull()
+    expect(['light', 'dark']).toContain(themedAncestor?.getAttribute('data-theme'))
+  })
+
+  it('la página no encontrada también queda dentro del tema de millo-ui', async () => {
+    renderApp('/no-existe')
+
+    const heading = await screen.findByRole('heading', { level: 1, name: 'Página no encontrada' })
+    const themedAncestor = heading.closest('[data-theme]')
+
+    expect(themedAncestor).not.toBeNull()
+    expect(['light', 'dark']).toContain(themedAncestor?.getAttribute('data-theme'))
+  })
+
+  describe('con el sistema operativo en modo oscuro', () => {
+    // `ThemeSystem theme="system"` resuelve el tema con `matchMedia('(prefers-color-scheme:
+    // dark)').matches`. jsdom lo implementa pero siempre devuelve `matches: false` (modo claro),
+    // así que para probar el modo oscuro se reemplaza `window.matchMedia` por uno que prefiere
+    // oscuro, como lo haría un sistema operativo en ese modo.
+    function mockDarkColorScheme() {
+      vi.spyOn(window, 'matchMedia').mockImplementation((query: string) => ({
+        matches: query === '(prefers-color-scheme: dark)',
+        media: query,
+        onchange: null,
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+        addListener: vi.fn(),
+        removeListener: vi.fn(),
+        dispatchEvent: vi.fn(() => true),
+      }))
+    }
+
+    afterEach(() => {
+      vi.restoreAllMocks()
+    })
+
+    it('el layout privado queda en data-theme="dark"', async () => {
+      mockDarkColorScheme()
+
+      renderApp('/')
+
+      const heading = await screen.findByRole('heading', { level: 1, name: 'Web Gastos' })
+      expect(heading.closest('[data-theme]')).toHaveAttribute('data-theme', 'dark')
+    })
+
+    it('una notificación abierta también queda en data-theme="dark"', () => {
+      mockDarkColorScheme()
+
+      render(
+        <AppProviders apiClient={createTestApiClient()} queryClient={createTestQueryClient()}>
+          <p>contenido</p>
+        </AppProviders>,
+      )
+      act(() => {
+        toast({ title: 'notificación de prueba' })
+      })
+
+      const region = screen.getByRole('region', { name: 'Notificaciones' })
+
+      expect(region).toHaveAttribute('data-theme', 'dark')
+    })
   })
 })

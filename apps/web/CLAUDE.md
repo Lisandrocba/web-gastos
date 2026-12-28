@@ -177,6 +177,29 @@ plan. No se agregan "por las dudas".
 - Ocultar o deshabilitar acciones según el rol es comodidad, no seguridad: el permiso lo valida la
   API.
 
+### CSS propio
+
+Casi todo sale de millo-ui sin escribir CSS. Cuando una unidad necesita acomodar sus piezas
+(layouts, grillas, el panel de marca), usa **CSS Modules**:
+
+- Un `<NombreUnidad>.module.css` por unidad que lo necesite, importado como `styles` y usado con
+  `className={styles.algo}`. Vite y `vite/client` (en `tsconfig`) lo soportan sin configuración
+  extra; en los tests, los módulos CSS devuelven nombres de clase pero no aplican estilos (jsdom
+  no evalúa hojas de estilo externas), así que lo responsive y los colores se verifican a mano.
+- Solo custom properties de millo-ui (`--color-*`, `--spacing-*`, `--border-width`,
+  `--font-family-*`, etc., ver `node_modules/millo-ui/dist/millo-ui.css`): nunca un color, una
+  tipografía o un espaciado fijo.
+- Una medida sin token propio (el ancho del menú lateral, el ancho máximo del contenido público)
+  se declara como una custom property con nombre al principio de la regla que la usa (por ejemplo
+  `--layout-sidebar-width: 260px`), no como un número suelto repetido.
+- Los dos cortes responsive de la app son **600 px** (el mismo que usa el `Modal` de millo-ui
+  para pasar a su versión mobile) y **1024 px** (menú lateral fijo desde acá). CSS no admite
+  `var()` dentro de una media query, así que los cortes van escritos como literales
+  (`@media (width < 600px)`); cada archivo que los usa linkea a esta sección con un comentario.
+- `src/index.css` es el único CSS global: hoy solo saca el margen por defecto del `body` y fija
+  Roboto (`var(--font-family-body)`) como fuente del documento. Los componentes de millo-ui fijan
+  su propia fuente (Inter) y no la heredan.
+
 ## Código legible
 
 - El componente muestra y el hook orquesta. Si un componente mezcla JSX con varios `useState` y

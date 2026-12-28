@@ -33,4 +33,14 @@ describe('NotFoundPage', () => {
     // El router en memoria cambió de ruta sin pasar por window.location: no hubo recarga.
     expect(router.state.location.pathname).toBe('/')
   })
+
+  it('no se ve con el menú principal ni con el panel de marca del layout público', async () => {
+    renderApp('/no-existe')
+    await screen.findByRole('heading', { level: 1, name: 'Página no encontrada' })
+
+    expect(screen.queryByRole('navigation', { name: 'Menú principal' })).not.toBeInTheDocument()
+    expect(
+      screen.queryByText('Los gastos de tu hogar, claros y en un solo lugar.'),
+    ).not.toBeInTheDocument()
+  })
 })

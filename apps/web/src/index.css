@@ -1,0 +1,8 @@
+/*
+ * Único CSS global de la app (ver "UI" de apps/web/CLAUDE.md). Roboto es la fuente base del
+ * documento; los componentes de millo-ui fijan su propia fuente (Inter) y no cambian.
+ */
+body {
+  margin: 0;
+  font-family: var(--font-family-body);
+}

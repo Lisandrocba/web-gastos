@@ -2126,7 +2126,7 @@ __metadata:
     "@web-gastos/api-client": "workspace:*"
     "@web-gastos/shared": "workspace:*"
     jsdom: "npm:^31.3.0"
-    millo-ui: "npm:^1.1.0"
+    millo-ui: "npm:^1.5.1"
     react: "npm:^19.3.1"
     react-dom: "npm:^19.3.1"
     typescript: "npm:~6.0.3"
@@ -4043,13 +4043,13 @@ __metadata:
   languageName: node
   linkType: hard
 
-"millo-ui@npm:^1.1.0":
-  version: 1.1.0
-  resolution: "millo-ui@npm:1.1.0"
+"millo-ui@npm:^1.5.1":
+  version: 1.5.1
+  resolution: "millo-ui@npm:1.5.1"
   peerDependencies:
     react: ^19.0.0
     react-dom: ^19.0.0
-  checksum: 10c0/fafeddba1e5ef824bbb4c3f6b601f85b3f9d7f1c66d9beebe8286590ace0a2be8f58d51ef1b20b1771cceb617acf2ce531ccc2bb8852b79c84c979fd18485900
+  checksum: 10c0/3c48595400471a58f106470159ec4795b3871f739178e0aa14e2318db15fba90856544dab57456065330c31527fd13b2f1693d3031a554e5955ded0b60e452a2
   languageName: node
   linkType: hard
 

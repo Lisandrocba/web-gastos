@@ -4,6 +4,7 @@ import '@fontsource/inter/latin-600.css'
 import '@fontsource/roboto/latin-400.css'
 import '@fontsource/roboto/latin-700.css'
 import 'millo-ui/style.css'
+import './index.css'
 
 import { createApiClient } from '@web-gastos/api-client'
 import { StrictMode } from 'react'
