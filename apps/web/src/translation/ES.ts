@@ -14,6 +14,25 @@ export const ES = {
     title: 'Iniciar sesión',
     underConstruction: 'La pantalla para iniciar sesión todavía está en construcción.',
   },
+  privateLayout: {
+    brand: 'Web Gastos',
+    mainNavLabel: 'Menú principal',
+    generalSection: 'General',
+    home: 'Inicio',
+    menu: 'Menú',
+    notifications: 'Notificaciones',
+    spaceSelectLabel: 'Espacio',
+    spaceSelectPlaceholder: 'Elegí una opción',
+  },
+  publicLayout: {
+    brand: 'Web Gastos',
+    headline: 'Los gastos de tu hogar, claros y en un solo lugar.',
+    subheadline:
+      'Cargá tus movimientos, armá presupuestos y compartí el espacio con quienes viven con vos.',
+    availableTitle: 'Dinero disponible',
+    expensesTitle: 'Gastos',
+    copyright: (year: number) => `© ${year} Web Gastos`,
+  },
   notFoundPage: {
     title: 'Página no encontrada',
     description: 'La dirección que abriste no existe.',

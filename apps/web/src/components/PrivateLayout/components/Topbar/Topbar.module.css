@@ -1,0 +1,33 @@
+/*
+ * Cortes de apps/web/CLAUDE.md "UI": 600px y 1024px. CSS no admite `var()` en media queries, así
+ * que quedan escritos como literales.
+ */
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+  height: var(--spacing-xl);
+  padding: 0 calc(var(--spacing-md) + var(--spacing-sm));
+  border-bottom: var(--border-width) solid var(--color-border);
+}
+
+.menuButton {
+  display: none;
+}
+
+.sectionName {
+  flex: 1;
+}
+
+@media (width < 1024px) {
+  .menuButton {
+    display: inline-flex;
+  }
+}
+
+@media (width < 600px) {
+  .header {
+    padding: 0 var(--spacing-md);
+  }
+}

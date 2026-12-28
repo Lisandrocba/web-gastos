@@ -1,0 +1,45 @@
+/*
+ * Corte en 1024px (ver "UI" de apps/web/CLAUDE.md). CSS no admite `var()` en media queries, así
+ * que queda escrito como literal.
+ */
+
+.layout {
+  --layout-public-content-width: 400px;
+
+  display: flex;
+  min-height: 100dvh;
+}
+
+.content {
+  display: flex;
+  flex: 5;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: var(--spacing-xl) var(--spacing-md);
+  background-color: var(--color-background);
+}
+
+.compactBrand {
+  display: none;
+  margin-bottom: var(--spacing-lg);
+  color: var(--color-primary-700);
+}
+
+.contentInner {
+  width: 100%;
+  max-width: var(--layout-public-content-width);
+}
+
+@media (width < 1024px) {
+  .content {
+    flex: 1;
+    justify-content: flex-start;
+    padding: var(--spacing-md);
+  }
+
+  .compactBrand {
+    display: block;
+  }
+}

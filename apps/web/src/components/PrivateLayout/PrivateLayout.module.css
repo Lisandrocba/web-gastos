@@ -1,0 +1,43 @@
+/*
+ * Cortes de apps/web/CLAUDE.md "UI": 600px (el mismo que usa el Modal de millo-ui) y 1024px. CSS
+ * no admite `var()` en media queries, así que quedan escritos como literales.
+ */
+
+.layout {
+  --layout-sidebar-width: 260px;
+
+  display: flex;
+  min-height: 100dvh;
+}
+
+.sidebarWrapper {
+  display: none;
+  flex-shrink: 0;
+  width: var(--layout-sidebar-width);
+  border-right: var(--border-width) solid var(--color-border);
+}
+
+.main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.content {
+  flex: 1;
+  padding: calc(var(--spacing-md) + var(--spacing-sm));
+  background-color: var(--color-surface-hover);
+}
+
+@media (width >= 1024px) {
+  .sidebarWrapper {
+    display: block;
+  }
+}
+
+@media (width < 600px) {
+  .content {
+    padding: var(--spacing-md);
+  }
+}
