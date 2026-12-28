@@ -22,6 +22,8 @@
     "format:check": "prettier . --check",
     "test": "yarn workspace @web-gastos/shared build && yarn workspaces foreach -Ap run test",
     "test:coverage": "yarn workspace @web-gastos/shared build && yarn workspaces foreach -Ap run test:coverage",
+    "test:no-db": "yarn workspace @web-gastos/shared build && yarn workspaces foreach -Ap --include @web-gastos/shared --include @web-gastos/api-client --include @web-gastos/web run test",
+    "postinstall": "husky",
     "db:up": "docker compose up -d --wait postgres",
     "db:down": "docker compose down",
     "docker:up": "docker compose --profile api up -d --build --wait",
@@ -41,6 +43,8 @@
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.8",
     "globals": "^17.15.0",
+    "husky": "^9.1.7",
+    "lint-staged": "^17",
     "prettier": "^3.10.3",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.76.0"

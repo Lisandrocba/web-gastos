@@ -70,6 +70,9 @@ jobs:
       # El postinstall de la API genera el cliente de Prisma (no necesita base de datos).
       - name: Instalar dependencias
         run: yarn install --immutable
+        env:
+          # Los hooks de git son para la PC; en CI no se instalan (ver ADR 0015).
+          HUSKY: 0
 
       # Una advertencia cuenta como falla (--max-warnings 0 en el script de la raíz).
       - name: Lint

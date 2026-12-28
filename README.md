@@ -14,7 +14,7 @@ Requisitos: Node 24 y [Docker Desktop](https://www.docker.com/products/docker-de
 
 ```bash
 corepack enable                           # usa la versión de Yarn del repo
-yarn install
+yarn install                              # también activa los hooks de git (ver "Hooks de git")
 cp apps/api/.env.example apps/api/.env    # completar BETTER_AUTH_SECRET (ver el comentario)
 yarn db:up                                # PostgreSQL en Docker
 yarn docker:migrate                       # crea las tablas
@@ -109,3 +109,22 @@ yarn lint && yarn typecheck && yarn format:check && yarn test:coverage
 Los tests necesitan Postgres arriba y migrado (`yarn db:up` + `yarn docker:migrate`): hay tests
 de integración que corren contra una base real (`web_gastos_test`), ver
 [ADR 0009](docs/adr/0009-base-de-test-para-integracion.md).
+
+### Hooks de git
+
+`yarn install` deja activos dos hooks de git (Husky + lint-staged, sin binarios nativos, ver
+[ADR 0015](docs/adr/0015-chequeos-locales-con-husky.md)) que adelantan a la PC parte de los
+chequeos de arriba:
+
+| Hook         | Qué corre                                                                  | Cuándo frena                                                |
+| ------------ | -------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| `pre-commit` | Sobre los archivos en stage: Prettier (corrige) y después ESLint           | Cualquier error o advertencia de ESLint (nunca por formato) |
+| `pre-push`   | `yarn typecheck` y después `yarn test:no-db` (web, `shared`, `api-client`) | Un error de tipos o un test que falla                       |
+
+No reemplazan la CI, que sigue siendo la fuente de verdad. Para saltear un hook en una emergencia:
+`git commit --no-verify` (o `-n`), `git push --no-verify` (en `push`, `-n` simula el push y no
+saltea nada) o `HUSKY=0` antes del comando. Si un hook falla con
+`husky - command not found in PATH=...`, es que el programa que disparó el commit o el push (por
+ejemplo, un editor abierto desde el ícono y no desde una terminal) no tiene `yarn` en el `PATH`:
+abrilo desde una terminal con `corepack enable` ya corrido, o agregá el `PATH` en
+`~/.config/husky/init.sh` (Husky lo carga antes de cada hook).

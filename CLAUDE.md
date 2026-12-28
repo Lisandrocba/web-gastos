@@ -46,6 +46,7 @@ yarn dev:api             # levanta solo la API
 yarn dev:web             # levanta solo la web
 yarn test                # tests de todos los workspaces (necesita Postgres arriba, ver "Tests")
 yarn test:coverage       # tests + umbrales de coverage
+yarn test:no-db          # tests que no necesitan Postgres (web y paquetes); lo corre el pre-push
 yarn lint && yarn typecheck && yarn format:check  # yarn lint falla con cualquier advertencia de
                          # ESLint, no solo con errores
 
@@ -65,6 +66,24 @@ Antes de dar una tarea por terminada tienen que pasar: `yarn lint`, `yarn typech
 `yarn test:coverage` y `yarn format:check`. GitHub Actions corre esos mismos chequeos (más
 `yarn build`) en cada PR y en cada push a `dev` y `main` (`.github/workflows/ci.yml`, ver
 `docs/adr/0008-integracion-continua.md`).
+
+## Hooks de git
+
+`yarn install` deja activos dos hooks (Husky + lint-staged, ver
+`docs/adr/0015-chequeos-locales-con-husky.md`). No reemplazan los chequeos de "antes de dar una
+tarea por terminada" ni la CI, que sigue siendo la fuente de verdad: solo adelantan el error a la
+PC.
+
+- **`pre-commit`**: sobre los archivos en stage, formatea con Prettier (y suma la corrección al
+  commit) y después lintea con ESLint (`--max-warnings 0`). Frena el commit con cualquier error o
+  advertencia de lint; el formato nunca lo frena.
+- **`pre-push`**: `yarn typecheck` del monorepo y después `yarn test:no-db` (web, `shared` y
+  `api-client`, sin Postgres). Los tests de la API no corren acá, quedan para la CI.
+
+Para saltear un hook en una emergencia: `git commit --no-verify` (o `-n`), `git push --no-verify`
+(en `push`, `-n` es `--dry-run`, no saltea nada) o `HUSKY=0` antes del comando para saltear todos
+los hooks de esa invocación. Saltear un hook no saltea la CI. Si los hooks quedaron desactivados
+(por ejemplo, después de `git config --unset core.hooksPath`), `yarn husky` los reinstala.
 
 ## Back: estructura de `apps/api/src`
 
@@ -262,3 +281,5 @@ Smart App Control bloquea binarios nativos sin firmar. Por eso:
 - El motor de migraciones de Prisma (`schema-engine`) es nativo y queda bloqueado: las
   migraciones se corren desde Docker con `yarn docker:migrate` y `yarn docker:migrate:new`
   (ver `docs/adr/0007-docker-para-el-entorno-local.md`).
+- Hooks de git con Husky y lint-staged (JavaScript puro), corren en Git Bash; lefthook y
+  herramientas similares quedan descartadas por ser binarios nativos.
