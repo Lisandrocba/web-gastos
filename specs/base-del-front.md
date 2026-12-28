@@ -493,30 +493,30 @@ Integración continua _(salvo los marcados "verificación con comando", verifica
 GitHub, con un PR de prueba que no se mergea y en el que cada rotura se prueba sola, con las
 anteriores revertidas)_:
 
-- [ ] (LIS-15) Dado un PR con un componente de la web que llama a un hook de React dentro de un
+- [x] (LIS-15) Dado un PR con un componente de la web que llama a un hook de React dentro de un
       `if`, cuando corre la CI, entonces falla en el paso "Lint" con la regla de hooks.
-- [ ] (LIS-15) Dado un PR con una advertencia de lint en la web y ningún error (por ejemplo, un
+- [x] (LIS-15) Dado un PR con una advertencia de lint en la web y ningún error (por ejemplo, un
       efecto de React al que le falta una dependencia), cuando corre la CI, entonces falla en el
       paso "Lint".
-- [ ] (LIS-15) Dado un PR con un archivo de la web sin el formato de Prettier (y el lint en
+- [x] (LIS-15) Dado un PR con un archivo de la web sin el formato de Prettier (y el lint en
       orden), cuando corre la CI, entonces falla en el paso "Formato" y "Lint" pasa.
-- [ ] (LIS-15) Dado un PR con un error de tipos en la web (por ejemplo, un número donde un
+- [x] (LIS-15) Dado un PR con un error de tipos en la web (por ejemplo, un número donde un
       componente espera un texto) y el lint y el formato en orden, cuando corre la CI, entonces
       falla en el paso "Tipos" y los pasos anteriores pasan.
-- [ ] (LIS-15) Dado un PR con un error que solo aparece al armar el build de la web (por ejemplo,
+- [x] (LIS-15) Dado un PR con un error que solo aparece al armar el build de la web (por ejemplo,
       el punto de entrada importa un archivo de estilos que no existe), cuando corre la CI,
       entonces falla en el paso "Build" y "Lint", "Formato" y "Tipos" pasan.
-- [ ] (LIS-15) Dado un PR con un test de la web que falla (por ejemplo, un texto de la página de
+- [x] (LIS-15) Dado un PR con un test de la web que falla (por ejemplo, un texto de la página de
       inicio cambiado sin actualizar su test), cuando corre la CI, entonces falla en el paso
       "Tests con coverage" y los pasos anteriores pasan.
-- [ ] (LIS-15) Dado un PR que suma lógica pura a la web sin tests, suficiente para dejar esa
+- [x] (LIS-15) Dado un PR que suma lógica pura a la web sin tests, suficiente para dejar esa
       lógica por debajo del 90 % con todos los tests en verde, cuando corre la CI, entonces falla
       en el paso "Tests con coverage" con el aviso de umbral no alcanzado.
-- [ ] (LIS-15) Dado un PR que solo cambia archivos de la web, cuando se abre, entonces la CI
+- [x] (LIS-15) Dado un PR que solo cambia archivos de la web, cuando se abre, entonces la CI
       corre completa.
 - [ ] (LIS-15) Dado el merge de LIS-15 en `dev`, cuando corre la CI del push, entonces termina en
       verde y su paso "Build" generó el build de la web.
-- [ ] (LIS-15) Dada cualquier corrida de la CI, cuando se mira el log de "Tests con coverage",
+- [x] (LIS-15) Dada cualquier corrida de la CI, cuando se mira el log de "Tests con coverage",
       entonces los tests de la web aparecen una sola vez, y el artefacto "coverage" trae el
       reporte de la web.
 - [ ] (LIS-15) Dado un PR contra `dev` o `main` que no está en borrador, con el check "Lint,
@@ -733,6 +733,18 @@ Sin dudas abiertas.
   corrida; el PR se cierra sin mergear y la rama se borra. Cada push y la apertura del PR se
   consultan antes de hacerlos. Se descartaron un solo commit con todas las roturas (solo
   demuestra el primer paso que falla) y probarlo solo en la PC (no demuestra la CI de GitHub).
+  Resultado (2026-12-28, PR #14, cerrado sin mergear). Cada rotura falló en su paso y saltó los
+  siguientes:
+  1. Hook dentro de un `if`: falla "Lint" ([corrida](https://github.com/Lisandrocba/web-gastos/actions/runs/52347930386)).
+  2. Advertencia de lint sin errores: falla "Lint" ([corrida](https://github.com/Lisandrocba/web-gastos/actions/runs/52348272529)).
+  3. Archivo sin formato: "Lint" pasa y falla "Formato" ([corrida](https://github.com/Lisandrocba/web-gastos/actions/runs/52348557604)).
+  4. Error de tipos: pasan "Lint" y "Formato" y falla "Tipos" ([corrida](https://github.com/Lisandrocba/web-gastos/actions/runs/52348834656)).
+  5. Import de un CSS que no existe: pasan "Lint", "Formato" y "Tipos" y falla "Build"
+     ([corrida](https://github.com/Lisandrocba/web-gastos/actions/runs/52349126143)).
+  6. Texto cambiado sin actualizar su test: falla "Tests con coverage" con 2 tests en rojo
+     ([corrida](https://github.com/Lisandrocba/web-gastos/actions/runs/52349443668)).
+  7. Lógica pura sin tests: los 107 tests pasan y "Tests con coverage" falla por el umbral (líneas
+     88,09 % y funciones 86,66 % en `domain`, `machines` y `utils`) ([corrida](https://github.com/Lisandrocba/web-gastos/actions/runs/52350584239)).
 - LIS-15: los avisos "Not implemented: Window's scrollTo() method" del log de tests de la web
   quedan **fuera** de esta HU, anotados como pendientes en "Fuera de alcance": no cambian si la
   CI pasa o falla.
