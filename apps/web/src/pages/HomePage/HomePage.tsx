@@ -8,7 +8,9 @@ import { EXAMPLE_AMOUNT } from './constants/index.ts'
 export function HomePage() {
   return (
     <div>
-      <Text variant="h1">{ES.homePage.title}</Text>
+      <Text variant="h1" id={42}>
+        {ES.homePage.title}
+      </Text>
       <Text variant="bodyBase">{ES.homePage.welcome}</Text>
       <Card
         title={ES.homePage.exampleAmountTitle}
