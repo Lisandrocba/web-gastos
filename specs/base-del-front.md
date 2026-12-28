@@ -519,7 +519,7 @@ anteriores revertidas)_:
 - [x] (LIS-15) Dada cualquier corrida de la CI, cuando se mira el log de "Tests con coverage",
       entonces los tests de la web aparecen una sola vez, y el artefacto "coverage" trae el
       reporte de la web.
-- [ ] (LIS-15) Dado un PR contra `dev` o `main` que no está en borrador, con el check "Lint,
+- [x] (LIS-15) Dado un PR contra `dev` o `main` que no está en borrador, con el check "Lint,
       tipos, build y tests" en rojo o todavía corriendo, cuando se mira la sección de merge del
       PR, entonces el check figura como obligatorio ("Required") y GitHub no habilita el merge
       normal _(verificación manual en GitHub, con el PR real de LIS-15 mientras corre su CI)_.
