@@ -2,7 +2,7 @@
 export const ES = {
   homePage: {
     title: 'Web Gastos',
-    welcome: 'La app web está lista para construir pantallas.',
+    welcome: 'La app web está lista para empezar a construir pantallas.',
     exampleAmountTitle: 'Monto de ejemplo',
     apiStatusTitle: 'Estado de la API',
     apiStatusLoading: 'Consultando el estado de la API',
