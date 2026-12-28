@@ -46,7 +46,8 @@ yarn dev:api             # levanta solo la API
 yarn dev:web             # levanta solo la web
 yarn test                # tests de todos los workspaces (necesita Postgres arriba, ver "Tests")
 yarn test:coverage       # tests + umbrales de coverage
-yarn lint && yarn typecheck && yarn format:check
+yarn lint && yarn typecheck && yarn format:check  # yarn lint falla con cualquier advertencia de
+                         # ESLint, no solo con errores
 
 yarn docker:migrate:new <nombre>   # crea y aplica una migración nueva (queda en prisma/migrations)
 yarn docker:migrate:test # aplica las migraciones pendientes solo en web_gastos_test

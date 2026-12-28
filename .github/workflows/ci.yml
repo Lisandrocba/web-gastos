@@ -1,5 +1,5 @@
 # Integración continua: corre los mismos chequeos que pide CLAUDE.md antes de dar una tarea por
-# terminada. Ver docs/adr/0008-integracion-continua.md.
+# terminada, sobre la API, la web y los paquetes compartidos. Ver docs/adr/0008-integracion-continua.md.
 name: CI
 
 on:
@@ -71,6 +71,7 @@ jobs:
       - name: Instalar dependencias
         run: yarn install --immutable
 
+      # Una advertencia cuenta como falla (--max-warnings 0 en el script de la raíz).
       - name: Lint
         run: yarn lint
 
@@ -90,8 +91,9 @@ jobs:
         env:
           DATABASE_URL: ${{ env.DATABASE_URL_TEST }}
 
-      # Los umbrales (80 % global, 90 % en services) están en cada vitest.config.ts:
-      # si no se llega, este paso falla.
+      # Los umbrales de cada workspace (API: 80 % global y 90 % en services; web: 80 % global y
+      # 90 % en domain, machines y utils; shared y api-client: 90 %) están en su
+      # vitest.config.ts / vite.config.ts: si no se llega, este paso falla.
       - name: Tests con coverage
         run: yarn test:coverage
 

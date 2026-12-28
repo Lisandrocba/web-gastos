@@ -246,4 +246,5 @@ Casi todo sale de millo-ui sin escribir CSS. Cuando una unidad necesita acomodar
 yarn workspace @web-gastos/shared build && yarn workspace @web-gastos/web test:coverage
 ```
 
-Los tests del front no necesitan Postgres ni la API levantada.
+Los tests del front no necesitan Postgres ni la API levantada. La CI corre ese mismo
+`test:coverage` en cada PR, con los mismos umbrales.

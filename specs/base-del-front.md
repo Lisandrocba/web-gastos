@@ -2,7 +2,7 @@
 
 > Estado: en curso
 > HUs: LIS-12 (app web con Vite, React 19, millo-ui, TanStack Query y ruteo), LIS-13 (cliente
-> HTTP hacia la API con manejo de errores)
+> HTTP hacia la API con manejo de errores), LIS-15 (CI del front: lint, typecheck, tests y build)
 
 ## Objetivo
 
@@ -16,6 +16,10 @@ transversales del front que no son de ninguna funcionalidad de negocio; las HUs 
 Desde LIS-13, todas las pantallas hablan con la API de la misma forma (mismo cliente, misma
 sesión, mismos reintentos) y muestran los errores de manera uniforme, con mensajes en español
 pensados para la persona usuaria y no para quien programa.
+
+Desde LIS-15, la integración continua de GitHub Actions (la de LIS-10) valida también la web en
+cada PR: un cambio que rompe el lint, el formato, los tipos, los tests, el coverage o el build de
+la web deja la CI en rojo. No cambia ninguna pantalla.
 
 ## Reglas de negocio
 
@@ -203,6 +207,43 @@ El mensaje se elige con la primera fila que corresponda, de arriba hacia abajo:
 - Sumar la web al monorepo no rompe el entorno de Docker: `yarn docker:up`,
   `yarn docker:migrate` y `yarn docker:migrate:new` siguen funcionando. (LIS-13) Tampoco lo
   rompe el paquete nuevo del cliente HTTP.
+
+### Integración continua (LIS-15)
+
+- **Cuándo corre.** En cada pull request (contra cualquier rama) y en cada push a `dev` y `main`,
+  igual que hoy. Corre completa aunque el PR solo toque la web, solo la API o solo
+  documentación: no se saltea según qué archivos cambiaron.
+- **Qué valida de la web.** Los mismos chequeos de la raíz que se corren en la PC (ver
+  "Calidad"), sin una definición aparte de "está bien" para la CI:
+
+  | Paso en GitHub       | Qué comprueba de la web                                                                                                                       |
+  | -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+  | "Lint"               | Las reglas de ESLint del repo más las de hooks de React y Fast Refresh, sobre todos los `.ts` y `.tsx` de la web, sin errores ni advertencias |
+  | "Formato"            | Que todos los archivos de la web (incluidos sus CSS) tengan el formato de Prettier                                                            |
+  | "Tipos"              | Que la web compile sin errores de TypeScript, incluida su configuración de Vite                                                               |
+  | "Build"              | Que se genere el build de producción de la web                                                                                                |
+  | "Tests con coverage" | Que pasen todos los tests de la web y que lleguen sus umbrales: 80 % global y 90 % en la lógica pura (`domain/`, `machines/`, `utils/`)       |
+
+- **Cuándo falla.** Si cualquiera de esos chequeos falla en la web, la CI queda en rojo y el
+  paso que falló dice cuál fue. La CI nunca queda en verde sin haber corrido los chequeos de la
+  web.
+- **Advertencias de lint.** Una advertencia de ESLint cuenta como falla, igual que un error (por
+  ejemplo, un efecto de React al que le falta una dependencia, o un `console.log` olvidado). Vale
+  para todo el repo, también la API, y también para `yarn lint` en la PC.
+- **Un solo check.** La web se valida en el mismo job de siempre, "Lint, tipos, build y tests",
+  con los mismos pasos: en el PR se ve un único check, que cubre la API, la web y los paquetes.
+- **Obligatorio para mergear.** `dev` y `main` exigen ese check en verde para mergear un PR. Es
+  configuración del repo en GitHub: la revisa (y la activa si falta) la persona dueña del repo.
+- **Tests sin base ni API.** Los tests de la web no usan la base de datos ni la API levantada:
+  simulan sus respuestas (ver "Calidad"). Corren una sola vez por corrida, sin repetirse en otro
+  paso.
+- **Reporte.** El reporte de coverage de la web queda en el artefacto "coverage" de la corrida,
+  junto con el de la API y los paquetes, durante 7 días.
+- **Instalación.** La CI instala exactamente las versiones del `yarn.lock` (millo-ui incluida) y
+  falla si el lock no está al día con los `package.json`. La espera mínima de Yarn para versiones
+  recién publicadas no la frena, porque la CI no resuelve versiones nuevas: usa las del lock.
+- **Entorno.** La CI corre en Linux, donde Smart App Control no existe; igual usa el mismo
+  empaquetador en WebAssembly que la PC, para que el build no dependa de dónde corre.
 
 ### Permisos
 
@@ -448,6 +489,46 @@ Calidad:
 - [x] (LIS-13) Dado el README, cuando se busca cómo apuntar la web a otra API, entonces están
       documentados `VITE_API_URL` y el reenvío de `/api` en desarrollo.
 
+Integración continua _(salvo los marcados "verificación con comando", verificación manual en
+GitHub, con un PR de prueba que no se mergea y en el que cada rotura se prueba sola, con las
+anteriores revertidas)_:
+
+- [x] (LIS-15) Dado un PR con un componente de la web que llama a un hook de React dentro de un
+      `if`, cuando corre la CI, entonces falla en el paso "Lint" con la regla de hooks.
+- [x] (LIS-15) Dado un PR con una advertencia de lint en la web y ningún error (por ejemplo, un
+      efecto de React al que le falta una dependencia), cuando corre la CI, entonces falla en el
+      paso "Lint".
+- [x] (LIS-15) Dado un PR con un archivo de la web sin el formato de Prettier (y el lint en
+      orden), cuando corre la CI, entonces falla en el paso "Formato" y "Lint" pasa.
+- [x] (LIS-15) Dado un PR con un error de tipos en la web (por ejemplo, un número donde un
+      componente espera un texto) y el lint y el formato en orden, cuando corre la CI, entonces
+      falla en el paso "Tipos" y los pasos anteriores pasan.
+- [x] (LIS-15) Dado un PR con un error que solo aparece al armar el build de la web (por ejemplo,
+      el punto de entrada importa un archivo de estilos que no existe), cuando corre la CI,
+      entonces falla en el paso "Build" y "Lint", "Formato" y "Tipos" pasan.
+- [x] (LIS-15) Dado un PR con un test de la web que falla (por ejemplo, un texto de la página de
+      inicio cambiado sin actualizar su test), cuando corre la CI, entonces falla en el paso
+      "Tests con coverage" y los pasos anteriores pasan.
+- [x] (LIS-15) Dado un PR que suma lógica pura a la web sin tests, suficiente para dejar esa
+      lógica por debajo del 90 % con todos los tests en verde, cuando corre la CI, entonces falla
+      en el paso "Tests con coverage" con el aviso de umbral no alcanzado.
+- [x] (LIS-15) Dado un PR que solo cambia archivos de la web, cuando se abre, entonces la CI
+      corre completa.
+- [ ] (LIS-15) Dado el merge de LIS-15 en `dev`, cuando corre la CI del push, entonces termina en
+      verde y su paso "Build" generó el build de la web.
+- [x] (LIS-15) Dada cualquier corrida de la CI, cuando se mira el log de "Tests con coverage",
+      entonces los tests de la web aparecen una sola vez, y el artefacto "coverage" trae el
+      reporte de la web.
+- [x] (LIS-15) Dado un PR contra `dev` o `main` que no está en borrador, con el check "Lint,
+      tipos, build y tests" en rojo o todavía corriendo, cuando se mira la sección de merge del
+      PR, entonces el check figura como obligatorio ("Required") y GitHub no habilita el merge
+      normal _(verificación manual en GitHub, con el PR real de LIS-15 mientras corre su CI)_.
+- [x] (LIS-15) Dada una máquina sin Postgres levantado y sin variables de base de datos, cuando se
+      corren los tests de la web con coverage, entonces pasan _(verificación con comando)_.
+- [x] (LIS-15) Dado el repo sin advertencias de lint, cuando se corre `yarn lint` desde la raíz,
+      entonces pasa; y con una advertencia en cualquier workspace, falla _(verificación con
+      comando)_.
+
 Entorno:
 
 - [x] (LIS-12) Dada una PC Windows con Smart App Control, cuando se corren `yarn install`,
@@ -501,7 +582,16 @@ Sin cambios.
   conexión.
 - Layout base, navegación general y responsive (LIS-14, ver
   [layout base](layout-base.md)).
-- Ajustes propios de la CI del front (LIS-15). Ver "Decisiones" sobre lo que ya entra solo.
+- Ajustes propios de la CI del front: los resuelve LIS-15 (ver "Integración continua").
+- (LIS-15) Deploy de la web, entornos de vista previa por PR y la imagen de Docker de la web.
+- (LIS-15) Tests de punta a punta en un navegador real, auditorías de accesibilidad o rendimiento
+  y un límite de tamaño para el build de la web.
+- (LIS-15) Cambios en cómo la CI valida la API (base de test, migraciones, umbrales del back).
+- (LIS-15) Cachear el build o los resultados de tests entre corridas: la corrida completa tarda
+  menos de dos minutos.
+- (LIS-15) Pendiente: los avisos "Not implemented: Window's scrollTo() method" que llenan el log
+  de los tests de la web (el entorno de tests no implementa el scroll que usa el router). No hacen
+  fallar nada; se resuelven en otra HU.
 - Usar Roboto como fuente base del documento: hoy ningún componente de millo-ui la usa; queda
   declarada para cuando el layout (LIS-14) la aplique. (LIS-14) La aplica: ver
   [layout base](layout-base.md), "Tipografía".
@@ -609,3 +699,56 @@ Sin dudas abiertas.
   propios: a 360 px de ancho, en tema claro y oscuro, la notificación de millo-ui 1.1.0 se lee
   completa y sin scroll horizontal. Por eso no se agregó el CSS que se había previsto para forzar
   el corte.
+- LIS-15: los criterios de la CI del front se suman a esta spec y no a una propia: el objetivo de
+  la spec y la decisión de LIS-12 ya anunciaban que LIS-15 sumaba acá sus criterios, la sección
+  "Calidad" ya define qué chequeos incluyen la web, y LIS-10 no tiene spec propia (la CI está
+  descrita en el ADR 0008 y en el workflow). Una spec aparte repetiría "Calidad".
+- LIS-15: lo que pide la HU ya entra casi todo desde LIS-12 (ver la decisión de LIS-12 sobre los
+  chequeos de la raíz). Comprobado el 2026-12-28: los scripts `lint`, `format:check`,
+  `typecheck`, `build` y `test:coverage` de la raíz recorren `apps/web` (lint: 78 archivos de la
+  web, 27 `.tsx`, sin errores; tests: 13 archivos y 107 tests con 100 % de coverage y sin
+  variables de base de datos; build en `apps/web/dist`), y la CI del merge de LIS-14 en `dev`
+  (corrida 52341288234) los corrió en verde en 1 minuto 20 segundos. Lo que agrega LIS-15 es
+  demostrar en GitHub que cada rotura de la web pone la CI en rojo, dejarlo escrito como contrato
+  y resolver las dudas que siguen.
+- LIS-15: la web se valida en el **mismo job** de siempre ("Lint, tipos, build y tests"), sin
+  pasos nuevos y sin ADR: ya la valida, tarda menos de dos minutos, no cambia el nombre del check
+  obligatorio y sigue la regla del ADR 0008 (los mismos scripts que en la PC). Se aceptó que, si
+  la base de test de la CI no levanta, los tests de la web no lleguen a correr, porque la CI queda
+  en rojo igual. Se descartaron un job propio de la web (repite la instalación, suma comandos que
+  no existen en la PC y cambia los checks obligatorios) y un job que corre solo si cambia la web
+  (un check obligatorio que se saltea deja el PR esperando para siempre).
+- LIS-15: una **advertencia de lint hace fallar** la CI y `yarn lint`, en todo el repo (también
+  la API): hoy no hay ninguna, y una dependencia faltante en un efecto de React es un error real
+  del front que la CI dejaba pasar. Se descartó dejar las advertencias solo como aviso.
+- LIS-15: el check queda **obligatorio para mergear** en `dev` y `main`. Es configuración del repo
+  en GitHub (protección de ramas o rulesets): la revisa y, si falta, la activa la persona dueña
+  del repo; la HU deja los pasos y su criterio de verificación. Se descartó dejar la CI en rojo
+  como simple aviso. Estado al 2026-12-28 según la API pública de GitHub: `dev` no tiene
+  protección y `main` tiene una regla de protección sin checks obligatorios, así que hoy la CI en
+  rojo no impide mergear en ninguna de las dos.
+- LIS-15: los criterios se demuestran con un **PR de prueba en borrador** contra `dev`, desde una
+  rama descartable, con un commit por rotura (advertencia de lint, error de lint, formato, tipos,
+  build, test y coverage), cada uno revertido antes del siguiente. Se anota acá el link de cada
+  corrida; el PR se cierra sin mergear y la rama se borra. Cada push y la apertura del PR se
+  consultan antes de hacerlos. Se descartaron un solo commit con todas las roturas (solo
+  demuestra el primer paso que falla) y probarlo solo en la PC (no demuestra la CI de GitHub).
+  Resultado (2026-12-28, PR #14, cerrado sin mergear). Cada rotura falló en su paso y saltó los
+  siguientes:
+  1. Hook dentro de un `if`: falla "Lint" ([corrida](https://github.com/Lisandrocba/web-gastos/actions/runs/52347930386)).
+  2. Advertencia de lint sin errores: falla "Lint" ([corrida](https://github.com/Lisandrocba/web-gastos/actions/runs/52348272529)).
+  3. Archivo sin formato: "Lint" pasa y falla "Formato" ([corrida](https://github.com/Lisandrocba/web-gastos/actions/runs/52348557604)).
+  4. Error de tipos: pasan "Lint" y "Formato" y falla "Tipos" ([corrida](https://github.com/Lisandrocba/web-gastos/actions/runs/52348834656)).
+  5. Import de un CSS que no existe: pasan "Lint", "Formato" y "Tipos" y falla "Build"
+     ([corrida](https://github.com/Lisandrocba/web-gastos/actions/runs/52349126143)).
+  6. Texto cambiado sin actualizar su test: falla "Tests con coverage" con 2 tests en rojo
+     ([corrida](https://github.com/Lisandrocba/web-gastos/actions/runs/52349443668)).
+  7. Lógica pura sin tests: los 107 tests pasan y "Tests con coverage" falla por el umbral (líneas
+     88,09 % y funciones 86,66 % en `domain`, `machines` y `utils`) ([corrida](https://github.com/Lisandrocba/web-gastos/actions/runs/52350584239)).
+- LIS-15: los avisos "Not implemented: Window's scrollTo() method" del log de tests de la web
+  quedan **fuera** de esta HU, anotados como pendientes en "Fuera de alcance": no cambian si la
+  CI pasa o falla.
+- LIS-15: la espera mínima de Yarn 4.19 para versiones recién publicadas (`npmMinimalAgeGate`,
+  1440 minutos por defecto) no afecta a la CI: millo-ui 1.5.1 se publicó el 2026-12-28 a las
+  16:00 UTC y la instalación de la corrida de `dev` de las 16:52 UTC terminó bien, porque con
+  `--immutable` Yarn usa la versión del lock sin volver a resolverla.
