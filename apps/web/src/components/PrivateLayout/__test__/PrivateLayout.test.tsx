@@ -40,6 +40,40 @@ describe('PrivateLayout', () => {
     expect(within(banner).getByRole('button', { name: 'Notificaciones' })).toBeDisabled()
   })
 
+  it('el link "Inicio" del menú principal tiene nombre accesible exactamente "Inicio" (la casa no se anuncia)', async () => {
+    renderApp('/')
+
+    const nav = await screen.findByRole('navigation', { name: 'Menú principal' })
+    const homeLink = within(nav).getByRole('link', { name: 'Inicio' })
+
+    expect(homeLink).toHaveAccessibleName('Inicio')
+  })
+
+  it('el botón "Notificaciones" está deshabilitado y no muestra texto visible', async () => {
+    renderApp('/')
+
+    const banner = await screen.findByRole('banner')
+    const notificationsButton = within(banner).getByRole('button', { name: 'Notificaciones' })
+
+    expect(notificationsButton).toBeDisabled()
+    expect(notificationsButton).toHaveTextContent('')
+  })
+
+  it('el botón "Menú" se llama "Menú" y no muestra texto visible', async () => {
+    renderApp('/')
+
+    const menuButton = await screen.findByRole('button', { name: 'Menú' })
+
+    expect(menuButton).toHaveTextContent('')
+  })
+
+  it('ningún elemento de la pantalla se anuncia como imagen', async () => {
+    renderApp('/')
+    await screen.findByRole('navigation', { name: 'Menú principal' })
+
+    expect(screen.queryAllByRole('img')).toHaveLength(0)
+  })
+
   it('al pie del menú hay un selector "Espacio" deshabilitado que dice "Elegí una opción"', async () => {
     renderApp('/')
 
@@ -113,6 +147,19 @@ describe('PrivateLayout', () => {
       fireEvent(dialog, new Event('cancel', { cancelable: true }))
 
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    })
+
+    it('con el menú abierto, "Inicio" se llama exactamente "Inicio", "Cerrar" se llama "Cerrar" y nada se anuncia como imagen', async () => {
+      renderApp('/')
+      fireEvent.click(await screen.findByRole('button', { name: 'Menú' }))
+      const dialog = await screen.findByRole('dialog', { name: 'Menú' })
+
+      const homeLink = within(dialog).getByRole('link', { name: 'Inicio' })
+      const closeButton = within(dialog).getByRole('button', { name: 'Cerrar' })
+
+      expect(homeLink).toHaveAccessibleName('Inicio')
+      expect(closeButton).toHaveAccessibleName('Cerrar')
+      expect(screen.queryAllByRole('img')).toHaveLength(0)
     })
 
     it('con el menú abierto, tocar "Inicio" adentro lo cierra y se ve la página de inicio', async () => {

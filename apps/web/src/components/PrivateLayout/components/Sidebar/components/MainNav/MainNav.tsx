@@ -31,7 +31,12 @@ export function MainNav({ onNavigate }: MainNavProps) {
             <ul aria-labelledby={sectionLabelId} className={styles.list}>
               {section.items.map((item) => (
                 <li key={item.to}>
-                  <NavLink to={item.to} activeOptions={{ exact: true }} onClick={onNavigate}>
+                  <NavLink
+                    to={item.to}
+                    icon={item.icon}
+                    activeOptions={{ exact: true }}
+                    onClick={onNavigate}
+                  >
                     {item.label}
                   </NavLink>
                 </li>

@@ -18,7 +18,8 @@
     "@tanstack/react-router": "^1.171.0",
     "@web-gastos/api-client": "workspace:*",
     "@web-gastos/shared": "workspace:*",
-    "millo-ui": "^1.5.1",
+    "lucide-react": "^1.97.0",
+    "millo-ui": "^2.0.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },

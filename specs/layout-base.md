@@ -1,7 +1,8 @@
 # Layout base
 
 > Estado: implementada
-> HUs: LIS-14 (layout base responsive con tema claro y oscuro)
+> HUs: LIS-14 (layout base responsive con tema claro y oscuro), LIS-110 (íconos del menú y del
+> encabezado, ver [íconos](iconos.md))
 
 ## Objetivo
 
@@ -45,7 +46,8 @@ Completa la [base del front](base-del-front.md), que dejaba el layout para esta 
 - El menú principal muestra, en esta HU, una sola sección, **General**, con el ítem **Inicio**,
   que lleva a `/`. Cada HU que agregue una pantalla suma su ítem. La sección del espacio ("Mi
   hogar" / "Mi empresa") llega con el selector de espacios.
-- Los ítems no tienen ícono por ahora: millo-ui todavía no tiene los íconos del diseño.
+- Cada ítem lleva su ícono a la izquierda del texto ("Inicio": una casa), que toma el color del
+  ítem y no se anuncia (LIS-110, ver [íconos](iconos.md)).
 - Cada ítem es un **link** a su pantalla: se puede abrir en otra pestaña, con el clic del medio o
   con "copiar dirección", y los lectores de pantalla lo anuncian como link.
 - El ítem de la pantalla actual se ve resaltado y se anuncia como la página actual. Solo ese
@@ -56,7 +58,7 @@ Completa la [base del front](base-del-front.md), que dejaba el layout para esta 
 
 - **Selector de espacios:** al pie del menú (como en el diseño), deshabilitado, con el texto
   "Elegí una opción". Se vuelve funcional con la HU de espacios.
-- **Notificaciones:** botón con el ícono de un sobre en el encabezado, deshabilitado.
+- **Notificaciones:** botón con el ícono de una campana en el encabezado, deshabilitado.
 - Buscador, avatar y "Nuevo movimiento" (que están en el diseño) no se muestran todavía.
 
 ### Qué pantallas usan cada layout
@@ -92,21 +94,21 @@ Escritorio (1024 px o más), como el board "Inicio · Hogar" de Penpot:
   - Arriba, la marca "Web Gastos" (no es un título de la página).
   - El menú principal, cuyo nombre accesible es "Menú principal":
     - Encabezado de sección "General", que se ve en mayúsculas ("GENERAL"), chico y en gris.
-    - Ítem "Inicio", link a `/`, sin ícono. En `/` se ve activo: fondo celeste claro, texto en
-      el color primario y una barra vertical a la izquierda.
+    - Ítem "Inicio", link a `/`, con el ícono de una casa. En `/` se ve activo: fondo celeste
+      claro, texto en el color primario y una barra vertical a la izquierda.
   - Al pie, empujado hacia abajo, el selector de espacios deshabilitado, con nombre accesible
     "Espacio" y el texto "Elegí una opción".
 - **Encabezado**, arriba del contenido, de 64 px de alto y con borde abajo:
   - El nombre de la sección actual, sin el espacio: "Inicio". En una ruta que no está en el
     menú no se muestra ningún nombre.
-  - A la derecha, el botón "Notificaciones" (solo ícono de sobre), deshabilitado.
+  - A la derecha, el botón "Notificaciones" (solo ícono de campana), deshabilitado.
 - **Contenido**: la pantalla (hoy, la página de inicio de la base del front, sin cambios), con
   fondo gris claro para que las tarjetas blancas se distingan, y 24 px de margen interno.
 
 Tablet (600 px a 1023 px):
 
-- El menú lateral no se ve. El encabezado suma, a la izquierda, el botón "Menú" (con texto, sin
-  ícono).
+- El menú lateral no se ve. El encabezado suma, a la izquierda, el botón "Menú" (solo el ícono de
+  menú, sin texto visible).
 - Al tocar "Menú" se abre el menú, que ocupa toda la pantalla, con el título "Menú", el mismo
   contenido que el menú lateral (marca, menú principal y selector de espacios) y un botón
   "Cerrar".
@@ -155,8 +157,8 @@ LIS-22 la reemplaza por el formulario real.
   encabezado del layout privado es el encabezado de la página y el contenido de la pantalla está
   en la región principal (una sola por página).
 - Los ítems del menú son links; el de la pantalla actual se anuncia como página actual.
-- Los botones que son solo un ícono tienen nombre accesible: "Notificaciones". El botón "Menú" y
-  el "Cerrar" del menú también.
+- Los botones que son solo un ícono tienen nombre accesible: "Notificaciones" y "Menú". El
+  "Cerrar" del menú también.
 - Todo lo que se puede usar se alcanza con Tab, en el orden en que se ve, y tiene el foco visible
   de millo-ui.
 
@@ -274,7 +276,6 @@ Sin cambios.
   nombre del espacio en el encabezado: llegan con la HU de espacios.
 - Notificaciones reales.
 - Buscador, avatar de la persona y botón "Nuevo movimiento".
-- Íconos en los ítems del menú y en el botón "Menú": esperan íconos nuevos de millo-ui.
 - Pantallas de inicio de sesión y registro (LIS-22) y la ruta de registro.
 - Proteger las rutas privadas (llevar a `/login` si no hay sesión).
 - Menú lateral colapsable en escritorio y menú de tablet/celular deslizable desde el costado.
@@ -325,3 +326,6 @@ Sin dudas abiertas.
 - LIS-14: en escritorio, el contenido del layout público queda centrado vertical y horizontalmente
   en el área de la derecha, como en el board "Iniciar sesión". Salió de la revisión en el
   navegador, igual que el ajuste para que el menú lateral no supere el alto de la ventana.
+- LIS-110: los ítems del menú y el botón "Menú" llevan ícono y "Notificaciones" pasa del sobre a
+  la campana, todos de Lucide. El botón "Menú" queda solo con el ícono. Reemplaza la decisión de
+  LIS-14 sobre los íconos. Las reglas y los criterios están en [íconos](iconos.md).

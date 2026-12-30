@@ -165,6 +165,31 @@ plan. No se agregan "por las dudas".
 - **Las mejoras se proponen, no se aplican.** Si aparece una idea mejor que lo que pide la HU o el
   diseño, se plantea como pregunta con su porqué y se espera la respuesta.
 
+### Íconos
+
+- Todos los íconos son de **Lucide** (<https://lucide.dev/icons>) y se dibujan con millo-ui:
+  `icon={Bell}` en las props `icon` / `actionIcon` de sus componentes, o `<Icon icon={Bell} />`
+  suelto. Ver `docs/adr/0016-lucide-como-libreria-de-iconos.md`.
+- Se importan **por nombre** desde `'lucide-react'` (`import { Bell } from 'lucide-react'`). Nunca
+  `import *`, `icons`, `DynamicIcon` ni `lucide-react/dynamic`, ni elegir un ícono por un string:
+  meten el catálogo entero en el bundle o lo cargan aparte.
+- **Nunca un string en `icon` / `actionIcon`**: se muestra como texto y TypeScript no lo marca
+  (un string también es un `ReactNode` válido).
+- Para tipar un ícono (config de menú, props): `IconComponent` (solo componente) o `IconProp`
+  (componente o elemento), de millo-ui.
+- Color y tamaño: el ícono toma `currentColor`; no se le fija color con CSS. El tamaño sale de
+  `size` (`sm` 12 px, `md` 16 px, `lg` 20 px) en `<Icon>`, y lo fija el componente en sus slots.
+- Accesibilidad: un ícono junto a un texto es decorativo (sin `title` ni `aria-label`). Un botón
+  `iconOnly` lleva `aria-label`. `title` / `aria-label` en `<Icon>` solo si el ícono transmite
+  información que no está en un texto al lado.
+- Sin SVG de íconos dibujados a mano ni componentes de íconos propios. Si Lucide no tiene el ícono
+  que pide un diseño, se consulta (a millo-ui o a este repo), como cualquier cosa que no resuelva
+  millo-ui.
+- Penpot puede mostrar íconos viejos de millo-ui 1.x: en la web va el equivalente de Lucide.
+- ESLint frena un texto en `icon` / `actionIcon`, `import * as` de `lucide-react`, sus rutas
+  internas (`lucide-react/*`) y `DynamicIcon`, `icons` y `dynamicIconImports` (ver
+  `eslint.config.js`).
+
 ### Reglas
 
 - Las tablas usan TanStack Table estilada con millo-ui; en mobile se muestran como lista de
