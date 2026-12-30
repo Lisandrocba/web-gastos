@@ -1,4 +1,5 @@
 import { useLocation } from '@tanstack/react-router'
+import { Bell, Menu } from 'lucide-react'
 import { Button, Text } from 'millo-ui'
 
 import { ES } from '../../../../translation/ES.ts'
@@ -12,8 +13,9 @@ interface TopbarProps {
 }
 
 /**
- * Encabezado del layout privado: el botón "Menú" (solo se ve por debajo de 1024 px, oculto por
- * CSS), el nombre de la sección actual y el botón "Notificaciones", deshabilitado.
+ * Encabezado del layout privado: el botón "Menú" (solo ícono, se ve por debajo de 1024 px,
+ * oculto por CSS), el nombre de la sección actual y el botón "Notificaciones" (solo ícono),
+ * deshabilitado.
  */
 export function Topbar({ isMenuOpen, onOpenMenu }: TopbarProps) {
   const pathname = useLocation({ select: (location) => location.pathname })
@@ -25,12 +27,13 @@ export function Topbar({ isMenuOpen, onOpenMenu }: TopbarProps) {
         variant="secondary"
         size="md"
         className={styles.menuButton}
+        iconOnly
+        icon={Menu}
+        aria-label={ES.privateLayout.menu}
         aria-haspopup="dialog"
         aria-expanded={isMenuOpen}
         onClick={onOpenMenu}
-      >
-        {ES.privateLayout.menu}
-      </Button>
+      />
       <Text variant="bodyBaseMedium" as="p" className={styles.sectionName}>
         {activeItem?.label ?? ''}
       </Text>
@@ -38,7 +41,7 @@ export function Topbar({ isMenuOpen, onOpenMenu }: TopbarProps) {
         variant="secondary"
         size="md"
         iconOnly
-        icon="envelope"
+        icon={Bell}
         aria-label={ES.privateLayout.notifications}
         disabled
       />

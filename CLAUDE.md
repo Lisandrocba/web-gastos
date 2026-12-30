@@ -7,14 +7,14 @@ Responder y documentar siempre en **español (Argentina)**.
 
 ## Stack
 
-| Capa          | Tecnología                                                                 |
-| ------------- | -------------------------------------------------------------------------- |
-| Monorepo      | Yarn 4 workspaces (vía Corepack)                                           |
-| Back          | Node 24 + Fastify 5 + TypeScript, validación con Zod                       |
-| Base de datos | PostgreSQL + Prisma 7                                                      |
-| Auth          | Better Auth (email/contraseña + Google)                                    |
-| Tests         | Vitest + coverage v8                                                       |
-| Front         | React 19 + Vite + TypeScript + millo-ui + TanStack Query + TanStack Router |
+| Capa          | Tecnología                                                                                    |
+| ------------- | --------------------------------------------------------------------------------------------- |
+| Monorepo      | Yarn 4 workspaces (vía Corepack)                                                              |
+| Back          | Node 24 + Fastify 5 + TypeScript, validación con Zod                                          |
+| Base de datos | PostgreSQL + Prisma 7                                                                         |
+| Auth          | Better Auth (email/contraseña + Google)                                                       |
+| Tests         | Vitest + coverage v8                                                                          |
+| Front         | React 19 + Vite + TypeScript + millo-ui (íconos de Lucide) + TanStack Query + TanStack Router |
 
 Las decisiones y su porqué están en [`docs/adr/`](docs/adr/). Las especificaciones funcionales,
 en [`specs/`](specs/).

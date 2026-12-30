@@ -2126,7 +2126,8 @@ __metadata:
     "@web-gastos/api-client": "workspace:*"
     "@web-gastos/shared": "workspace:*"
     jsdom: "npm:^31.3.0"
-    millo-ui: "npm:^1.5.1"
+    lucide-react: "npm:^1.97.0"
+    millo-ui: "npm:^2.0.0"
     react: "npm:^19.3.1"
     react-dom: "npm:^19.3.1"
     typescript: "npm:~6.0.3"
@@ -4031,6 +4032,19 @@ __metadata:
   languageName: node
   linkType: hard
 
+"lucide-react@npm:^1.97.0":
+  version: 1.97.0
+  resolution: "lucide-react@npm:1.97.0"
+  peerDependencies:
+    "@types/react": "*"
+    react: ^16.5.1 || ^17.0.0 || ^18.0.0 || ^19.0.0
+  peerDependenciesMeta:
+    "@types/react":
+      optional: true
+  checksum: 10c0/243414885002e2da1c406f4aab24b2ce2ee76bc74419bd6a46014d04840d7aaf40032b1e1f865f09021236c5bbc9494e403205b7c57322b1a788f82964aa6ddb
+  languageName: node
+  linkType: hard
+
 "lz-string@npm:^1.5.0":
   version: 1.5.0
   resolution: "lz-string@npm:1.5.0"
@@ -4069,13 +4083,14 @@ __metadata:
   languageName: node
   linkType: hard
 
-"millo-ui@npm:^1.5.1":
-  version: 1.5.1
-  resolution: "millo-ui@npm:1.5.1"
+"millo-ui@npm:^2.0.0":
+  version: 2.0.0
+  resolution: "millo-ui@npm:2.0.0"
   peerDependencies:
+    lucide-react: ^1.0.0
     react: ^19.0.0
     react-dom: ^19.0.0
-  checksum: 10c0/3c48595400471a58f106470159ec4795b3871f739178e0aa14e2318db15fba90856544dab57456065330c31527fd13b2f1693d3031a554e5955ded0b60e452a2
+  checksum: 10c0/e00d38bcf3cf2a69b98bfee75499ceb81b69786528b0ef2e340531491bd7a6fcb741e706ad74d31da6da7648c555471cb177de198e23f71f53d94495766bc689
   languageName: node
   linkType: hard
 

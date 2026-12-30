@@ -1,3 +1,4 @@
+import { Circle, House } from 'lucide-react'
 import { describe, expect, it } from 'vitest'
 
 import { TEST_NAV_SECTIONS } from '../../../mocks/index.ts'
@@ -7,13 +8,13 @@ describe('findActiveNavItem', () => {
   it('devuelve el ítem "Inicio" para la ruta /', () => {
     const activeItem = findActiveNavItem(TEST_NAV_SECTIONS, '/')
 
-    expect(activeItem).toEqual({ label: 'Inicio', to: '/' })
+    expect(activeItem).toEqual({ label: 'Inicio', to: '/', icon: House })
   })
 
   it('sigue buscando en la sección siguiente cuando el ítem no está en la primera', () => {
     const activeItem = findActiveNavItem(TEST_NAV_SECTIONS, '/otra')
 
-    expect(activeItem).toEqual({ label: 'Otra', to: '/otra' })
+    expect(activeItem).toEqual({ label: 'Otra', to: '/otra', icon: Circle })
   })
 
   it('devuelve undefined para una ruta que no está en ninguna sección del menú', () => {
