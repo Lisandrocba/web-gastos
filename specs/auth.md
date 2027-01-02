@@ -169,158 +169,164 @@ públicos (en la verificación, la credencial es el token); "quién soy" necesit
 
 Registro:
 
-- [ ] (LIS-16) Dado un email no registrado, cuando se registra con nombre, email y una
+- [x] (LIS-16) Dado un email no registrado, cuando se registra con nombre, email y una
       contraseña válida, entonces responde `200` con `token: null` y el usuario (`id`, `name`,
       `email`, `emailVerified: false`, `image`, `createdAt`, `updatedAt`), **sin** cookie de
       sesión, y se manda un mail de verificación a ese email.
-- [ ] (LIS-16) Dado un registro recién hecho, cuando se pide `GET /api/users/me` sin cookie,
+- [x] (LIS-16) Dado un registro recién hecho, cuando se pide `GET /api/users/me` sin cookie,
       entonces responde `401 UNAUTHORIZED` (el registro no inició sesión).
-- [ ] (LIS-16) Dado que se registra con `Ana@Example.COM`, cuando se lee el usuario, entonces su
+- [x] (LIS-16) Dado que se registra con `Ana@Example.COM`, cuando se lee el usuario, entonces su
       email es `ana@example.com`.
-- [ ] (LIS-16) Dado un email ya registrado, cuando alguien se registra con ese email (con las
+- [x] (LIS-16) Dado un email ya registrado, cuando alguien se registra con ese email (con las
       mismas o con otras mayúsculas) y otra contraseña, entonces responde `200` con la misma
       forma que un registro nuevo (`token: null`, usuario con `emailVerified: false`), sigue
       habiendo un solo usuario con ese email, la cuenta existente conserva su contraseña y no se
       manda ningún mail.
-- [ ] (LIS-16) Dada una contraseña de 7 caracteres, cuando se registra, entonces responde
+- [x] (LIS-16) Dada una contraseña de 7 caracteres, cuando se registra, entonces responde
       `400 PASSWORD_TOO_SHORT` y no se crea el usuario.
-- [ ] (LIS-16) Dada una contraseña de 129 caracteres, cuando se registra, entonces responde
+- [x] (LIS-16) Dada una contraseña de 129 caracteres, cuando se registra, entonces responde
       `400 PASSWORD_TOO_LONG` y no se crea el usuario.
-- [ ] (LIS-16) Dadas contraseñas válidas de exactamente 8 y de exactamente 128 caracteres,
+- [x] (LIS-16) Dadas contraseñas válidas de exactamente 8 y de exactamente 128 caracteres,
       cuando se registra, entonces se acepta.
-- [ ] (LIS-16) Dadas las contraseñas `solamenteletras` y `12345678`, cuando se registra,
+- [x] (LIS-16) Dadas las contraseñas `solamenteletras` y `12345678`, cuando se registra,
       entonces responde `400 PASSWORD_TOO_WEAK` y no se crea el usuario.
-- [ ] (LIS-16) Dada la contraseña `ñandú2024`, cuando se registra, entonces se acepta.
-- [ ] (LIS-16) Dada la contraseña `abc` (corta y sin número), cuando se registra, entonces
+- [x] (LIS-16) Dada la contraseña `ñandú2024`, cuando se registra, entonces se acepta.
+- [x] (LIS-16) Dada la contraseña `abc` (corta y sin número), cuando se registra, entonces
       responde `400 PASSWORD_TOO_SHORT`.
-- [ ] (LIS-16) Dado un email con formato inválido, cuando se registra, entonces responde
+- [x] (LIS-16) Dado un email con formato inválido, cuando se registra, entonces responde
       `400 VALIDATION_ERROR`.
-- [ ] (LIS-16) Dado un pedido sin nombre, sin email o sin contraseña, cuando se registra,
+- [x] (LIS-16) Dado un pedido sin nombre, sin email o sin contraseña, cuando se registra,
       entonces responde `400 VALIDATION_ERROR`.
-- [ ] (LIS-16) Dado un nombre vacío o de solo espacios, cuando se registra, entonces responde
+- [x] (LIS-16) Dado un nombre vacío o de solo espacios, cuando se registra, entonces responde
       `400 NAME_REQUIRED` y no se crea el usuario.
-- [ ] (LIS-16) Dado un nombre de 101 caracteres (después de recortar espacios), cuando se
+- [x] (LIS-16) Dado un nombre de 101 caracteres (después de recortar espacios), cuando se
       registra, entonces responde `400 NAME_TOO_LONG`.
-- [ ] (LIS-16) Dado el nombre `"  Ana  "`, cuando se registra, entonces el usuario queda con el
+- [x] (LIS-16) Dado el nombre `"  Ana  "`, cuando se registra, entonces el usuario queda con el
       nombre `Ana`.
-- [ ] (LIS-16) Dado que el proveedor de mails falla, cuando alguien se registra, entonces
+- [x] (LIS-16) Dado que el proveedor de mails falla, cuando alguien se registra, entonces
       responde `200` igual y el usuario queda creado sin verificar.
 
 Mail de verificación:
 
-- [ ] (LIS-16) Dado un registro nuevo, cuando se manda el mail, entonces va al email de la
+- [x] (LIS-16) Dado un registro nuevo, cuando se manda el mail, entonces va al email de la
       cuenta, desde `MAIL_FROM`, con el asunto "Confirmá tu email en Web Gastos".
-- [ ] (LIS-16) Dado el mail de verificación, entonces la versión HTML tiene todos sus textos de
+- [x] (LIS-16) Dado el mail de verificación, entonces la versión HTML tiene todos sus textos de
       "Mail de verificación" con el nombre de la cuenta en el saludo, y la versión en texto plano
       tiene los suyos.
-- [ ] (LIS-16) Dado el mail de verificación, entonces el HTML tiene exactamente dos links al
+- [x] (LIS-16) Dado el mail de verificación, entonces el HTML tiene exactamente dos links al
       link `{WEB_ORIGIN}/verificar-email?token=<token>` (el botón "Confirmar email" y "Copiar
       URL") y no muestra la URL como texto visible; el texto plano sí trae la URL completa.
-- [ ] (LIS-16) Dado un usuario llamado `<b>Ana</b> & "Co"`, cuando se arma el mail, entonces la
+- [x] (LIS-16) Dado un usuario llamado `<b>Ana</b> & "Co"`, cuando se arma el mail, entonces la
       versión HTML muestra el nombre escapado (`&lt;b&gt;Ana&lt;/b&gt; &amp; &quot;Co&quot;`) y
       no contiene `<b>Ana</b>`.
-- [ ] (LIS-16) Dado el mail de verificación, entonces dice "El enlace vence en 1 hora." y ese
+- [x] (LIS-16) Dado el mail de verificación, entonces dice "El enlace vence en 1 hora." y ese
       valor coincide con el vencimiento del token.
-- [ ] (LIS-16) Dado un entorno que no es producción, cuando se manda un mail, entonces no sale
+- [x] (LIS-16) Dado un entorno que no es producción, cuando se manda un mail, entonces no sale
       por el proveedor y el log de la API muestra el destinatario y el link.
 
 Verificación de email:
 
-- [ ] (LIS-16) Dado el token del mail de un registro, cuando se pide
+- [x] (LIS-16) Dado el token del mail de un registro, cuando se pide
       `GET /api/auth/verify-email?token=<token>`, entonces responde `200` con `status: true` y
       una cookie `better-auth.session_token` `HttpOnly`, y la cuenta queda con
       `emailVerified: true`.
-- [ ] (LIS-16) Dada la cookie que dejó la verificación, cuando se pide `GET /api/users/me`,
+- [x] (LIS-16) Dada la cookie que dejó la verificación, cuando se pide `GET /api/users/me`,
       entonces responde `200` con los datos de ese usuario.
-- [ ] (LIS-16) Dado un token de una cuenta ya verificada, cuando se pide la verificación,
+- [x] (LIS-16) Dado un token de una cuenta ya verificada, cuando se pide la verificación,
       entonces responde `200` con `status: true` y no crea otra sesión.
-- [ ] (LIS-16) Dado un token de más de 1 hora, cuando se pide la verificación, entonces
+- [x] (LIS-16) Dado un token de más de 1 hora, cuando se pide la verificación, entonces
       responde `401 TOKEN_EXPIRED` y la cuenta sigue sin verificar.
-- [ ] (LIS-16) Dado un token adulterado, cuando se pide la verificación, entonces responde
+- [x] (LIS-16) Dado un token adulterado, cuando se pide la verificación, entonces responde
       `401 INVALID_TOKEN` y no verifica ninguna cuenta.
-- [ ] (LIS-16) Dado un pedido de verificación sin `token`, cuando la API responde, entonces
+- [x] (LIS-16) Dado un pedido de verificación sin `token`, cuando la API responde, entonces
       responde `400 VALIDATION_ERROR`.
 
 Reenvío:
 
-- [ ] (LIS-16) Dada una cuenta sin verificar, cuando se pide
+- [x] (LIS-16) Dada una cuenta sin verificar, cuando se pide
       `POST /api/auth/send-verification-email` con su email, entonces responde `200` con
       `status: true` y se manda un mail nuevo con un token que verifica la cuenta.
-- [ ] (LIS-16) Dado un email sin cuenta o de una cuenta ya verificada, cuando se pide el
+- [x] (LIS-16) Dado un email sin cuenta o de una cuenta ya verificada, cuando se pide el
       reenvío, entonces responde exactamente lo mismo (`200`, `status: true`) y no se manda
       ningún mail.
-- [ ] (LIS-16) Dado un email con formato inválido, cuando se pide el reenvío, entonces responde
+- [x] (LIS-16) Dado un email con formato inválido, cuando se pide el reenvío, entonces responde
       `400 VALIDATION_ERROR`.
 
 Inicio de sesión:
 
-- [ ] (LIS-16) Dado un usuario verificado, cuando inicia sesión con su email y contraseña,
+- [x] (LIS-16) Dado un usuario verificado, cuando inicia sesión con su email y contraseña,
       entonces responde `200` con el usuario y una cookie `better-auth.session_token`
       `HttpOnly`, y queda una sesión nueva guardada para ese usuario.
-- [ ] (LIS-16) Dado un usuario verificado como `ana@example.com`, cuando inicia sesión con
+- [x] (LIS-16) Dado un usuario verificado como `ana@example.com`, cuando inicia sesión con
       `ANA@example.com`, entonces entra.
-- [ ] (LIS-16) Dado un usuario sin verificar, cuando inicia sesión con su email y contraseña
+- [x] (LIS-16) Dado un usuario sin verificar, cuando inicia sesión con su email y contraseña
       correctos, entonces responde `403 EMAIL_NOT_VERIFIED`, sin cookie de sesión, y se le manda
       un mail de verificación nuevo.
-- [ ] (LIS-16) Dado un usuario sin verificar, cuando inicia sesión con una contraseña
+- [x] (LIS-16) Dado un usuario sin verificar, cuando inicia sesión con una contraseña
       incorrecta, entonces responde `401 INVALID_EMAIL_OR_PASSWORD` y no se manda ningún mail.
-- [ ] (LIS-16) Dado un usuario registrado, cuando inicia sesión con una contraseña incorrecta,
+- [x] (LIS-16) Dado un usuario registrado, cuando inicia sesión con una contraseña incorrecta,
       entonces responde `401 INVALID_EMAIL_OR_PASSWORD`, sin cookie de sesión.
-- [ ] (LIS-16) Dado un email no registrado, cuando inicia sesión, entonces responde
+- [x] (LIS-16) Dado un email no registrado, cuando inicia sesión, entonces responde
       exactamente el mismo status y cuerpo que con la contraseña incorrecta.
-- [ ] (LIS-16) Dado un email con formato inválido, cuando inicia sesión, entonces responde
+- [x] (LIS-16) Dado un email con formato inválido, cuando inicia sesión, entonces responde
       `400 INVALID_EMAIL`.
-- [ ] (LIS-16) Dada la cookie que dejó el inicio de sesión, cuando se pide `GET /api/users/me`,
+- [x] (LIS-16) Dada la cookie que dejó el inicio de sesión, cuando se pide `GET /api/users/me`,
       entonces responde `200` con los datos de ese usuario.
 
 Contraseñas:
 
-- [ ] (LIS-16) Dado un usuario registrado con la contraseña `secreta-123`, cuando se lee la base,
+- [x] (LIS-16) Dado un usuario registrado con la contraseña `secreta-123`, cuando se lee la base,
       entonces ninguna columna de `user` ni de `account` guarda `secreta-123`, y la contraseña
       guardada es un hash que verifica contra `secreta-123`.
-- [ ] (LIS-16) Dadas las respuestas de registro, verificación, inicio de sesión,
+- [x] (LIS-16) Dadas las respuestas de registro, verificación, inicio de sesión,
       `GET /api/auth/get-session` y `GET /api/users/me`, cuando se revisa el cuerpo, entonces no
       incluyen la contraseña, su hash ni ningún campo `password`.
 
 Errores y límite de intentos:
 
-- [ ] (LIS-16) Dado cualquier error de `/api/auth/*` de la tabla de errores, cuando la API
+- [x] (LIS-16) Dado cualquier error de `/api/auth/*` de la tabla de errores, cuando la API
       responde, entonces el cuerpo tiene la forma `{ error: { code, message } }` con el `code`
       de la tabla y el mensaje en español.
-- [ ] (LIS-16) Dado un pedido de registro o de inicio de sesión con un `Origin` que no es
+- [x] (LIS-16) Dado un pedido de registro o de inicio de sesión con un `Origin` que no es
       `WEB_ORIGIN` ni la propia API, cuando la API responde, entonces responde
       `403 INVALID_ORIGIN` y no se crea usuario ni sesión.
-- [ ] (LIS-16) Dado un registro con un `callbackURL` de otro sitio, cuando la API responde,
+- [x] (LIS-16) Dado un registro con un `callbackURL` de otro sitio, cuando la API responde,
       entonces responde `403 INVALID_CALLBACK_URL` y no se crea el usuario.
-- [ ] (LIS-16) Dado el entorno de producción, cuando desde la misma IP se hacen 4 intentos de
+
+- [x] (LIS-16) Dado el entorno de producción, cuando desde la misma IP se hacen 4 intentos de
       inicio de sesión en menos de 10 segundos, entonces el cuarto responde
       `429 TOO_MANY_REQUESTS` con la cabecera `X-Retry-After`.
-- [ ] (LIS-16) Dado el entorno de producción, cuando desde la misma IP se piden 4 reenvíos en
+- [x] (LIS-16) Dado el entorno de producción, cuando desde la misma IP se piden 4 reenvíos en
       menos de 60 segundos, entonces el cuarto responde `429 TOO_MANY_REQUESTS`.
-- [ ] (LIS-16) Dado el entorno de producción, cuando se alcanza el límite desde una IP, entonces
+- [x] (LIS-16) Dado el entorno de producción, cuando se alcanza el límite desde una IP, entonces
       otra IP todavía puede iniciar sesión.
-- [ ] (LIS-16) Dado el entorno de producción y el límite alcanzado desde una IP, cuando esa misma
+- [x] (LIS-16) Dado el entorno de producción y el límite alcanzado desde una IP, cuando esa misma
       conexión reintenta mandando otro `x-forwarded-for`, entonces sigue respondiendo `429`.
-- [ ] (LIS-16) Dado un entorno que no es producción, cuando se hacen más de 3 intentos en 10
+- [x] (LIS-16) Dado un entorno que no es producción, cuando se hacen más de 3 intentos en 10
       segundos, entonces no se limita.
+
+Los dos criterios de origen se verificaron a mano contra la API levantada con
+`NODE_ENV=production`: Better Auth no chequea el origen cuando el proceso corre con
+`NODE_ENV=test`, como pasa en Vitest. Su configuración (`trustedOrigins`) y sus mensajes sí tienen
+tests.
 
 Configuración:
 
-- [ ] (LIS-16) Dado `NODE_ENV=production` sin `RESEND_API_KEY` o sin `MAIL_FROM`, cuando
+- [x] (LIS-16) Dado `NODE_ENV=production` sin `RESEND_API_KEY` o sin `MAIL_FROM`, cuando
       arranca la API, entonces no levanta y el error dice qué variable falta.
-- [ ] (LIS-16) Dado un entorno que no es producción sin esas variables, cuando arranca la API,
+- [x] (LIS-16) Dado un entorno que no es producción sin esas variables, cuando arranca la API,
       entonces levanta y los mails van al log.
 
 "Quién soy":
 
-- [ ] (LIS-16) Dada una request sin sesión (o con una cookie inválida o vencida), cuando se pide
+- [x] (LIS-16) Dada una request sin sesión (o con una cookie inválida o vencida), cuando se pide
       `GET /api/users/me`, entonces responde `401 UNAUTHORIZED`.
-- [ ] (LIS-16) Dada una sesión válida, cuando se pide `GET /api/users/me`, entonces responde
+- [x] (LIS-16) Dada una sesión válida, cuando se pide `GET /api/users/me`, entonces responde
       `200` con exactamente `id`, `name`, `email` e `image` (`null` si no tiene).
 
 Documentación:
 
-- [ ] (LIS-16) Dado `/docs/json`, entonces registro, inicio de sesión, verificación, reenvío y
+- [x] (LIS-16) Dado `/docs/json`, entonces registro, inicio de sesión, verificación, reenvío y
       "quién soy" aparecen con tag, resumen en español, la respuesta exitosa y cada error de la
       tabla con la forma `{ error: { code, message } }`; "quién soy" con la cookie de sesión como
       seguridad.
@@ -421,6 +427,9 @@ La tabla `user` no tiene columna de contraseña.
 - Aviso por mail a la persona dueña de un email cuando alguien intenta registrarlo otra vez
   (candidata: LIS-19, junto con la recuperación de contraseña).
 - Invalidar los tokens de verificación anteriores al mandar uno nuevo.
+- Configurar `trustProxy` en el despliegue ([`base-del-back.md`](base-del-back.md)). Detrás del
+  rewrite de `/api/*` ([ADR 0014](../docs/adr/0014-api-en-el-mismo-origen.md)), sin eso la IP de
+  la conexión es la del proxy y el límite de intentos queda compartido entre todas las personas.
 - Chequeo de contraseñas filtradas.
 - Límite de intentos por cuenta (solo hay por IP) y bloqueo de cuentas.
 
@@ -462,3 +471,5 @@ Ninguna.
   los endpoints de verificación no necesitan regla propia (el reenvío ya tiene la suya de 3 cada
   60 s y el token de verificación no se puede adivinar).
 - LIS-16: el email no se recorta en el back, solo se pasa a minúsculas; el front recorta.
+- LIS-16: los límites de la tabla son los que trae Better Auth por defecto, así que alcanza con
+  prenderlo en producción, sin reglas propias.

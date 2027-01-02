@@ -27,6 +27,7 @@ Cada respuesta trae la cabecera \`x-request-id\`; incluila al reportar un error.
 const TAGS = [
   { name: AUTH_TAG, description: 'Registro, login y sesión (Better Auth)' },
   { name: 'health', description: 'Estado de la API' },
+  { name: 'users', description: 'Usuario logueado' },
 ]
 
 /**

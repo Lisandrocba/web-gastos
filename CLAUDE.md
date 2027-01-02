@@ -167,7 +167,9 @@ El código lo van a leer personas. Priorizar que se entienda de una pasada antes
 - Prefijo `/api`. Better Auth vive en `/api/auth/*` y maneja registro, login y sesión.
 - Rutas protegidas con `preHandler: requireSession`; después de eso `request.user` existe.
 - Todas las respuestas de error tienen la forma `{ error: { code, message, details? } }`
-  (`errorResponseSchema` en `shared/schemas/error-response.schema.ts`).
+  (`errorResponseSchema` en `shared/schemas/error-response.schema.ts`). Los errores de
+  `/api/auth/*` también: `modules/auth/auth-errors.ts` traduce el `{ code, message }` en inglés
+  de Better Auth; un flujo nuevo de ese módulo suma sus mensajes ahí.
 - Documentación OpenAPI en `/docs` (fuera de producción), generada desde los schemas Zod.
 
 ### Documentación de endpoints (obligatoria)
