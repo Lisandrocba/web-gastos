@@ -22,3 +22,4 @@ si la decisión cambia, se escribe uno nuevo que lo reemplaza.
 | [0014](0014-api-en-el-mismo-origen.md)                  | La web llama a la API en su mismo origen      | Aceptada |
 | [0015](0015-chequeos-locales-con-husky.md)              | Chequeos locales antes de commit y push       | Aceptada |
 | [0016](0016-lucide-como-libreria-de-iconos.md)          | Lucide como librería de íconos                | Aceptada |
+| [0018](0018-envio-de-mails-con-resend.md)               | Envío de mails con Resend                     | Aceptada |

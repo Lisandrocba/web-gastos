@@ -39,4 +39,48 @@ describe('parseEnv', () => {
       /BETTER_AUTH_SECRET[\s\S]*DATABASE_URL|DATABASE_URL[\s\S]*BETTER_AUTH_SECRET/,
     )
   })
+
+  it('en producción falla sin RESEND_API_KEY, nombrando la variable', () => {
+    const source = {
+      ...requiredVariables,
+      NODE_ENV: 'production',
+      MAIL_FROM: 'Web Gastos <no-reply@tu-dominio.com>',
+    }
+
+    expect(() => parseEnv(source)).toThrow(/RESEND_API_KEY/)
+  })
+
+  it('en producción falla sin MAIL_FROM, nombrando la variable', () => {
+    const source = { ...requiredVariables, NODE_ENV: 'production', RESEND_API_KEY: 're_123abc' }
+
+    expect(() => parseEnv(source)).toThrow(/MAIL_FROM/)
+  })
+
+  it('en producción falla nombrando las dos variables si faltan las dos', () => {
+    const source = { ...requiredVariables, NODE_ENV: 'production' }
+
+    expect(() => parseEnv(source)).toThrow(/RESEND_API_KEY[\s\S]*MAIL_FROM/)
+  })
+
+  it('en producción levanta si están RESEND_API_KEY y MAIL_FROM', () => {
+    const source = {
+      ...requiredVariables,
+      NODE_ENV: 'production',
+      RESEND_API_KEY: 're_123abc',
+      MAIL_FROM: 'Web Gastos <no-reply@tu-dominio.com>',
+    }
+
+    const env = parseEnv(source)
+
+    expect(env.RESEND_API_KEY).toBe('re_123abc')
+    expect(env.MAIL_FROM).toBe('Web Gastos <no-reply@tu-dominio.com>')
+  })
+
+  it('fuera de producción levanta sin RESEND_API_KEY ni MAIL_FROM', () => {
+    const env = parseEnv(requiredVariables)
+
+    expect(env.NODE_ENV).toBe('development')
+    expect(env.RESEND_API_KEY).toBeUndefined()
+    expect(env.MAIL_FROM).toBeUndefined()
+  })
 })

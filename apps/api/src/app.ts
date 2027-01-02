@@ -15,15 +15,19 @@ import { healthModule } from './modules/health/index.ts'
 import { authPlugin } from './plugins/auth.plugin.ts'
 import { corsPlugin } from './plugins/cors.plugin.ts'
 import { errorHandlerPlugin } from './plugins/error-handler.plugin.ts'
+import { mailPlugin } from './plugins/mail.plugin.ts'
 import { prismaPlugin } from './plugins/prisma.plugin.ts'
 import { requestIdPlugin } from './plugins/request-id.plugin.ts'
 import { securityHeadersPlugin } from './plugins/security-headers.plugin.ts'
 import { swaggerPlugin } from './plugins/swagger.plugin.ts'
+import type { MailSender } from './shared/mail/mail-sender.ts'
 
 export interface BuildAppOptions {
   env: Env
   /** Se puede inyectar un cliente propio (por ejemplo, uno falso en los tests). */
   prisma?: PrismaClient
+  /** Se puede inyectar un sender propio (por ejemplo, el falso de los tests). */
+  mailSender?: MailSender
 }
 
 /**
@@ -33,6 +37,7 @@ export interface BuildAppOptions {
 export async function buildApp({
   env,
   prisma = createPrismaClient(env.DATABASE_URL),
+  mailSender,
 }: BuildAppOptions) {
   const app = Fastify({
     logger: buildLoggerOptions(env),
@@ -50,6 +55,7 @@ export async function buildApp({
   await app.register(errorHandlerPlugin)
   await app.register(corsPlugin, { env })
   await app.register(prismaPlugin, { prisma })
+  await app.register(mailPlugin, { env, mailSender })
   await app.register(authPlugin, { env })
   // Va antes de los módulos para que registre sus rutas, y después de auth porque las documenta.
   if (env.NODE_ENV !== 'production') {

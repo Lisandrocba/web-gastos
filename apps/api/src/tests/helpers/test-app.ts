@@ -3,6 +3,8 @@ import { vi } from 'vitest'
 import { buildApp } from '../../app.ts'
 import type { PrismaClient } from '../../config/database.ts'
 import { parseEnv, type Env } from '../../config/env.ts'
+import type { MailSender } from '../../shared/mail/mail-sender.ts'
+import { createFakeMailSender } from './fake-mail-sender.ts'
 
 export function buildTestEnv(overrides: Partial<Record<keyof Env, string>> = {}): Env {
   return parseEnv({
@@ -28,7 +30,11 @@ export function createFakePrisma() {
   return { fake, prisma: fake as unknown as PrismaClient }
 }
 
-export async function buildTestApp(options: { env?: Env; prisma?: PrismaClient } = {}) {
+export async function buildTestApp(
+  options: { env?: Env; prisma?: PrismaClient; mailSender?: MailSender } = {},
+) {
   const prisma = options.prisma ?? createFakePrisma().prisma
-  return buildApp({ env: options.env ?? buildTestEnv(), prisma })
+  // Por defecto, ningún test manda mails de verdad ni los escribe en el log.
+  const mailSender = options.mailSender ?? createFakeMailSender().mailSender
+  return buildApp({ env: options.env ?? buildTestEnv(), prisma, mailSender })
 }

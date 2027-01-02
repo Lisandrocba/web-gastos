@@ -2,6 +2,9 @@ import { z } from 'zod'
 
 const MIN_SECRET_LENGTH = 32
 
+/** Variables que solo son obligatorias en producción (ver `requireInProduction`). */
+const PRODUCTION_ONLY_VARIABLES = ['RESEND_API_KEY', 'MAIL_FROM'] as const
+
 const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   HOST: z.string().default('0.0.0.0'),
@@ -16,9 +19,15 @@ const envSchema = z.object({
 
   GOOGLE_CLIENT_ID: z.string().optional(),
   GOOGLE_CLIENT_SECRET: z.string().optional(),
+
+  // Solo en producción: fuera de ella los mails van al log (ver `config/mail.ts`).
+  RESEND_API_KEY: z.string().optional(),
+  MAIL_FROM: z.string().optional(),
 })
 
 export type Env = z.infer<typeof envSchema>
+
+const envSchemaWithProductionRules = envSchema.superRefine(requireInProduction)
 
 /**
  * Valida las variables de entorno al arrancar. Si falta algo o tiene un formato
@@ -28,7 +37,7 @@ export function parseEnv(source: Record<string, string | undefined>): Env {
   const withoutEmptyValues = Object.fromEntries(
     Object.entries(source).filter(([, value]) => value !== ''),
   )
-  const result = envSchema.safeParse(withoutEmptyValues)
+  const result = envSchemaWithProductionRules.safeParse(withoutEmptyValues)
 
   if (!result.success) {
     const problems = result.error.issues
@@ -38,4 +47,19 @@ export function parseEnv(source: Record<string, string | undefined>): Env {
   }
 
   return result.data
+}
+
+/** En producción hace falta un proveedor de mails real: `RESEND_API_KEY` y `MAIL_FROM`. */
+function requireInProduction(env: Env, ctx: z.core.$RefinementCtx<Env>) {
+  if (env.NODE_ENV !== 'production') return
+
+  for (const variable of PRODUCTION_ONLY_VARIABLES) {
+    if (env[variable]) continue
+
+    ctx.addIssue({
+      code: 'custom',
+      path: [variable],
+      message: 'obligatoria en producción',
+    })
+  }
 }

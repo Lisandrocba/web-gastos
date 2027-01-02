@@ -92,11 +92,12 @@ app.ts                 Arma la app (plugins + módulos). No levanta el server.
 server.ts              Carga el .env, valida variables y hace listen.
 config/                env.ts (variables validadas con Zod), database.ts, app.config.ts,
                        openapi.config.ts (sessionSecurity para documentar rutas protegidas)
-plugins/               Infraestructura transversal: prisma, auth, cors, swagger, error-handler,
-                       security-headers, request-id
+plugins/               Infraestructura transversal: prisma, mail, auth, cors, swagger,
+                       error-handler, security-headers, request-id
 hooks/                 Hooks reutilizables, ej. require-session.hook.ts
 modules/<modulo>/      Una carpeta por dominio (ver abajo)
 shared/errors/         AppError y sus subclases (NotFoundError, ForbiddenError, ...)
+shared/mail/           MailSender: Resend en producción, log fuera; en tests, createFakeMailSender
 shared/schemas/        Schemas Zod comunes a todos los módulos (ej. errorResponseSchema)
 shared/utils/          Funciones puras sin dependencias del dominio
 shared/types/          Tipos globales (ej. extensión de los tipos de Fastify)
