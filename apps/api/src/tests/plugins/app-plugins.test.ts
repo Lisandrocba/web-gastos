@@ -1,5 +1,6 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
+import type { MailSender } from '../../shared/mail/mail-sender.ts'
 import { buildTestApp, buildTestEnv, createFakePrisma } from '../helpers/test-app.ts'
 
 describe('plugins de infraestructura', () => {
@@ -10,6 +11,14 @@ describe('plugins de infraestructura', () => {
     await app.close()
 
     expect(fake.$disconnect).toHaveBeenCalledOnce()
+  })
+
+  it('deja disponible el mailSender inyectado como app.mailSender', async () => {
+    const mailSender: MailSender = { send: vi.fn() }
+    const app = await buildTestApp({ mailSender })
+
+    expect(app.mailSender).toBe(mailSender)
+    await app.close()
   })
 
   it('permite llamadas con cookies desde el front', async () => {
@@ -37,7 +46,9 @@ describe('plugins de infraestructura', () => {
   })
 
   it('no publica la documentación en producción', async () => {
-    const app = await buildTestApp({ env: buildTestEnv({ NODE_ENV: 'production' }) })
+    const app = await buildTestApp({
+      env: buildTestEnv({ NODE_ENV: 'production', RESEND_API_KEY: 'x', MAIL_FROM: 'x' }),
+    })
 
     const response = await app.inject({ method: 'GET', url: '/docs/json' })
 
