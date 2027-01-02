@@ -62,12 +62,38 @@ describe('parseEnv', () => {
     expect(() => parseEnv(source)).toThrow(/RESEND_API_KEY[\s\S]*MAIL_FROM/)
   })
 
-  it('en producción levanta si están RESEND_API_KEY y MAIL_FROM', () => {
+  it('en producción falla sin GOOGLE_CLIENT_ID, nombrando la variable', () => {
     const source = {
       ...requiredVariables,
       NODE_ENV: 'production',
       RESEND_API_KEY: 're_123abc',
       MAIL_FROM: 'Web Gastos <no-reply@tu-dominio.com>',
+      GOOGLE_CLIENT_SECRET: 'secret',
+    }
+
+    expect(() => parseEnv(source)).toThrow(/GOOGLE_CLIENT_ID/)
+  })
+
+  it('en producción falla sin GOOGLE_CLIENT_SECRET, nombrando la variable', () => {
+    const source = {
+      ...requiredVariables,
+      NODE_ENV: 'production',
+      RESEND_API_KEY: 're_123abc',
+      MAIL_FROM: 'Web Gastos <no-reply@tu-dominio.com>',
+      GOOGLE_CLIENT_ID: 'id',
+    }
+
+    expect(() => parseEnv(source)).toThrow(/GOOGLE_CLIENT_SECRET/)
+  })
+
+  it('en producción levanta si están RESEND_API_KEY, MAIL_FROM y las credenciales de Google', () => {
+    const source = {
+      ...requiredVariables,
+      NODE_ENV: 'production',
+      RESEND_API_KEY: 're_123abc',
+      MAIL_FROM: 'Web Gastos <no-reply@tu-dominio.com>',
+      GOOGLE_CLIENT_ID: 'id',
+      GOOGLE_CLIENT_SECRET: 'secret',
     }
 
     const env = parseEnv(source)

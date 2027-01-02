@@ -54,10 +54,15 @@ describe('documentación OpenAPI (/docs/json)', () => {
     expect(undocumented).toEqual([])
   })
 
+  // 3xx también cuenta como respuesta exitosa: la vuelta de Google (callback/google) solo
+  // responde 302, nunca 2xx (ver specs/auth.md, decisión LIS-17).
   it('documenta la respuesta exitosa de cada ruta', () => {
     const withoutSuccess = operations
       .filter(
-        ({ operation }) => !Object.keys(operation.responses).some((code) => code.startsWith('2')),
+        ({ operation }) =>
+          !Object.keys(operation.responses).some(
+            (code) => code.startsWith('2') || code.startsWith('3'),
+          ),
       )
       .map(({ route }) => route)
 

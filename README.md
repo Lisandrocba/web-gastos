@@ -91,6 +91,31 @@ endpoints con sus parámetros, ejemplos y posibles errores, y se pueden llamar c
 El JSON de OpenAPI está en http://localhost:3000/docs/json, por si querés importarlo en Postman o
 Insomnia. La documentación no se publica en producción.
 
+### Inicio de sesión con Google
+
+El flujo completo no se puede probar desde "Try it out" (Google redirige al navegador, no a
+Swagger), pero sí se puede armar el cliente de desarrollo y probarlo a mano:
+
+1. En [Google Cloud Console](https://console.cloud.google.com/apis/credentials), creá un cliente
+   OAuth de tipo **"Aplicación web"**. Como **URI de redirección autorizada**, poné exactamente:
+
+   ```
+   http://localhost:3000/api/auth/callback/google
+   ```
+
+2. Si el proyecto está en modo de prueba (lo habitual para desarrollo), agregá tu propio email en
+   **"Usuarios de prueba"** de la pantalla de consentimiento: si no, Google rechaza el login.
+3. Copiá el `Client ID` y el `Client secret` a `apps/api/.env` (`GOOGLE_CLIENT_ID` y
+   `GOOGLE_CLIENT_SECRET`) y reiniciá la API.
+4. Desde `/docs`, "Try it out" de `POST /api/auth/sign-in/social` con
+   `{ "provider": "google" }`: la respuesta trae `url`. Abrila en la misma pestaña (o copiala a
+   una nueva): Google pide cuenta y permiso, y vuelve a la web logueada (`http://localhost:5173/`
+   por defecto).
+5. Con la cookie puesta, `GET /api/users/me` en `/docs` devuelve el usuario.
+
+Cada dev crea su propio cliente: no hay que repartir un secreto ni tocar la configuración de
+otra persona. Ver `specs/auth.md` ("Inicio de sesión con Google") para las reglas del flujo.
+
 Desde la terminal, con la cookie en un archivo:
 
 ```bash

@@ -24,6 +24,8 @@ describe('createMailSender', () => {
       NODE_ENV: 'production',
       RESEND_API_KEY: 're_123abc',
       MAIL_FROM: 'Web Gastos <no-reply@tu-dominio.com>',
+      GOOGLE_CLIENT_ID: 'id',
+      GOOGLE_CLIENT_SECRET: 'secret',
     })
     const logger = fakeLogger()
 

@@ -778,6 +778,8 @@ describe('auth: registro, verificación, login e "quién soy" (integración)', (
         NODE_ENV: 'production',
         RESEND_API_KEY: 'clave-de-mentira',
         MAIL_FROM: 'Web Gastos <no-reply@localhost>',
+        GOOGLE_CLIENT_ID: 'id-de-mentira',
+        GOOGLE_CLIENT_SECRET: 'secret-de-mentira',
       })
       const limitedIp = '198.51.100.10'
       const payload = { email: uniqueEmail(), password: VALID_PASSWORD }
@@ -828,6 +830,8 @@ describe('auth: registro, verificación, login e "quién soy" (integración)', (
         NODE_ENV: 'production',
         RESEND_API_KEY: 'clave-de-mentira',
         MAIL_FROM: 'Web Gastos <no-reply@localhost>',
+        GOOGLE_CLIENT_ID: 'id-de-mentira',
+        GOOGLE_CLIENT_SECRET: 'secret-de-mentira',
       })
       const limitedIp = '198.51.100.30'
       const email = uniqueEmail()

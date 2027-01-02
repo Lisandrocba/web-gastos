@@ -10,6 +10,7 @@ import {
   getSessionUser,
   normalizeSignUpName,
   sendVerificationMail,
+  withGoogleSignInDefaults,
 } from '../../modules/auth/auth.service.ts'
 import type { Auth } from '../../modules/auth/auth.types.ts'
 import { VERIFICATION_EMAIL_SUBJECT } from '../../modules/auth/verification-email.ts'
@@ -55,7 +56,9 @@ describe('createAuth', () => {
 
     const auth = createAuth({ prisma: createFakePrisma().prisma, env, mailSender, logger })
 
-    expect(auth.options.socialProviders).toEqual({
+    // El resto de las opciones (prompt, requireEmailVerification, etc.) las prueba
+    // tests/auth/google-provider.test.ts.
+    expect(auth.options.socialProviders).toMatchObject({
       google: { clientId: 'id', clientSecret: 'secret' },
     })
   })
@@ -83,7 +86,13 @@ describe('createAuth', () => {
   })
 
   it('habilita el límite de intentos en producción', () => {
-    const env = buildTestEnv({ NODE_ENV: 'production', RESEND_API_KEY: 'x', MAIL_FROM: 'x' })
+    const env = buildTestEnv({
+      NODE_ENV: 'production',
+      RESEND_API_KEY: 'x',
+      MAIL_FROM: 'x',
+      GOOGLE_CLIENT_ID: 'x',
+      GOOGLE_CLIENT_SECRET: 'x',
+    })
 
     const auth = createAuth({ prisma: createFakePrisma().prisma, env, mailSender, logger })
 
@@ -102,6 +111,90 @@ describe('createAuth', () => {
     const auth = createAuth({ prisma: createFakePrisma().prisma, env, mailSender, logger })
 
     expect(auth.options.trustedOrigins).toEqual(['http://localhost:5173'])
+  })
+
+  it('cifra los tokens de Google y exige el email local verificado para vincular, sin trustedProviders', () => {
+    const auth = buildAuth()
+
+    expect(auth.options.account).toMatchObject({
+      encryptOAuthTokens: true,
+      accountLinking: { enabled: true, requireLocalEmailVerified: true },
+    })
+    // Sin trustedProviders: la vinculación también exige que Google informe el email verificado
+    // (ver specs/auth.md, decisión LIS-17 "la vinculación automática pide los dos emails").
+    const accountLinking = auth.options.account?.accountLinking as { trustedProviders?: string[] }
+    expect(accountLinking.trustedProviders).toBeUndefined()
+  })
+
+  it('una vuelta de Google sin state parseable redirige a la página de error de la web', () => {
+    const env = buildTestEnv({ WEB_ORIGIN: 'http://localhost:5173' })
+
+    const auth = createAuth({ prisma: createFakePrisma().prisma, env, mailSender, logger })
+
+    expect(auth.options.onAPIError?.errorURL).toBe('http://localhost:5173/login')
+  })
+})
+
+describe('withGoogleSignInDefaults', () => {
+  const webOrigin = 'http://localhost:5173'
+
+  it('sin body no hace nada', () => {
+    expect(withGoogleSignInDefaults(undefined, webOrigin)).toBeUndefined()
+  })
+
+  it('completa callbackURL y errorCallbackURL con las páginas de la web si los dos faltan', () => {
+    const result = withGoogleSignInDefaults({ provider: 'google' }, webOrigin)
+
+    expect(result).toEqual({
+      context: {
+        body: {
+          provider: 'google',
+          callbackURL: 'http://localhost:5173/',
+          errorCallbackURL: 'http://localhost:5173/login',
+        },
+      },
+    })
+  })
+
+  it('respeta un callbackURL que ya viene y completa errorCallbackURL', () => {
+    const result = withGoogleSignInDefaults(
+      { provider: 'google', callbackURL: 'http://localhost:5173/espacios' },
+      webOrigin,
+    )
+
+    expect(result?.context.body).toMatchObject({
+      callbackURL: 'http://localhost:5173/espacios',
+      errorCallbackURL: 'http://localhost:5173/login',
+    })
+  })
+
+  it('respeta un errorCallbackURL que ya viene (con parámetros propios) y completa callbackURL', () => {
+    const result = withGoogleSignInDefaults(
+      { provider: 'google', errorCallbackURL: 'http://localhost:5173/login?desde=x' },
+      webOrigin,
+    )
+
+    expect(result?.context.body).toMatchObject({
+      callbackURL: 'http://localhost:5173/',
+      errorCallbackURL: 'http://localhost:5173/login?desde=x',
+    })
+  })
+
+  it('no hace nada si las dos URL ya vienen: no hay ningún default que completar', () => {
+    const body = {
+      provider: 'google',
+      callbackURL: 'http://localhost:5173/a',
+      errorCallbackURL: 'http://localhost:5173/b',
+    }
+
+    expect(withGoogleSignInDefaults(body, webOrigin)).toBeUndefined()
+  })
+
+  it('no toca un callbackURL de otro tipo: deja que Better Auth responda VALIDATION_ERROR', () => {
+    const result = withGoogleSignInDefaults({ provider: 'google', callbackURL: 123 }, webOrigin)
+
+    expect(result?.context.body.callbackURL).toBe(123)
+    expect(result?.context.body.errorCallbackURL).toBe('http://localhost:5173/login')
   })
 })
 

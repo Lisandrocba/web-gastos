@@ -24,3 +24,4 @@ si la decisión cambia, se escribe uno nuevo que lo reemplaza.
 | [0016](0016-lucide-como-libreria-de-iconos.md)                | Lucide como librería de íconos                | Aceptada |
 | [0017](0017-errores-de-better-auth-con-la-forma-de-la-api.md) | Errores de Better Auth con la forma de la API | Aceptada |
 | [0018](0018-envio-de-mails-con-resend.md)                     | Envío de mails con Resend                     | Aceptada |
+| [0019](0019-inicio-de-sesion-con-google.md)                   | Inicio de sesión con Google                   | Aceptada |

@@ -1,3 +1,4 @@
+import { GOOGLE_SIGN_IN_ERROR_CODES } from '@web-gastos/shared'
 import type { OpenAPIV3 } from 'openapi-types'
 import { z } from 'zod'
 
@@ -113,8 +114,27 @@ const DOCUMENTED_AUTH_ENDPOINTS: DocumentedAuthEndpoint[] = [
   {
     path: '/sign-in/social',
     method: 'post',
-    summary: 'Iniciar sesión con Google',
+    summary: 'Iniciar sesión o registrarse con Google',
+    description:
+      'La web navega a la url que responde; Google vuelve a GET callback/google. Mismo flujo ' +
+      'para registrarse y para entrar: si ya hay una cuenta con el email que informa Google, se ' +
+      'vincula automáticamente solo si los dos emails (el de la cuenta y el de Google) están ' +
+      'verificados; si no, ACCOUNT_NOT_LINKED. callbackURL, errorCallbackURL y ' +
+      'newUserCallbackURL son opcionales (por defecto {WEB_ORIGIN}/ y {WEB_ORIGIN}/login) y ' +
+      'tienen que ser de WEB_ORIGIN o de la propia API. idToken no se acepta: solo el flujo con ' +
+      'redirect. En producción, hasta 3 intentos cada 10 segundos por IP.',
     requiresSession: false,
+    errors: {
+      400: 'VALIDATION_ERROR: falta provider o algún campo tiene otro tipo.',
+      403:
+        'INVALID_CALLBACK_URL, INVALID_ERROR_CALLBACK_URL o INVALID_NEW_USER_CALLBACK_URL: ' +
+        'callbackURL, errorCallbackURL o newUserCallbackURL de un origen que no es WEB_ORIGIN ' +
+        `ni la propia API. ${CROSS_SITE_ERROR_DESCRIPTION}`,
+      404:
+        'PROVIDER_NOT_FOUND (el proveedor no es "google", o Google no está configurado) o ' +
+        'ID_TOKEN_NOT_SUPPORTED (el pedido trae idToken: solo se acepta el flujo con redirect).',
+      429: RATE_LIMIT_DESCRIPTION,
+    },
   },
   {
     path: '/get-session',
@@ -134,11 +154,66 @@ const ERROR_RESPONSE_SCHEMA = z.toJSONSchema(errorResponseSchema, {
   target: 'openapi-3.0',
 }) as unknown as OpenAPIV3.SchemaObject
 
+const GOOGLE_CALLBACK_PATH = `${AUTH_BASE_PATH}/callback/google`
+
+/**
+ * Google vuelve acá después de que la persona acepta o cancela el inicio de sesión. Better Auth
+ * la oculta de su propio OpenAPI (`HIDE_METADATA`), así que se arma a mano: nunca responde JSON,
+ * siempre un `302` (ver specs/auth.md, "Vuelta a la web" y "Errores de la vuelta de Google").
+ */
+const GOOGLE_CALLBACK_OPERATION: OpenAPIV3.OperationObject = {
+  tags: [AUTH_TAG],
+  summary: 'Vuelta de Google (la llama el navegador)',
+  description:
+    'No se llama desde /docs: Google redirige acá. Siempre responde 302, nunca JSON. En éxito, ' +
+    'Location es callbackURL (o newUserCallbackURL si la cuenta se acaba de crear) y deja la ' +
+    'cookie de sesión. En error, Location es la página de error con uno de estos `code` en ' +
+    `?error=: ${GOOGLE_SIGN_IN_ERROR_CODES.join(', ')}.`,
+  security: [],
+  parameters: [
+    {
+      name: 'code',
+      in: 'query',
+      schema: { type: 'string' },
+      description: 'Código de autorización que manda Google cuando la persona acepta.',
+    },
+    {
+      name: 'state',
+      in: 'query',
+      schema: { type: 'string' },
+      description:
+        'Identifica el flujo iniciado con sign-in/social; se valida contra la cookie del flujo.',
+    },
+    {
+      name: 'error',
+      in: 'query',
+      schema: { type: 'string' },
+      description:
+        'Código que manda Google cuando la persona cancela o niega el permiso (por ejemplo, access_denied).',
+    },
+  ],
+  responses: {
+    '302': {
+      description:
+        'Redirect a la web: la cookie de sesión en éxito, o ?error=<CODE> en error (ver la ' +
+        'lista de `code` en la descripción).',
+      headers: {
+        Location: {
+          schema: { type: 'string' },
+          description:
+            'callbackURL/newUserCallbackURL en éxito; página de error con ?error=<CODE> en error.',
+        },
+      },
+    },
+  },
+}
+
 /**
  * Better Auth atiende sus rutas con un comodín (`/api/auth/*`) que Fastify no puede describir.
  * Esta función toma el OpenAPI que genera Better Auth y deja solo los endpoints de
  * DOCUMENTED_AUTH_ENDPOINTS, con la ruta completa, el tag `auth`, la cookie de sesión y, para
- * los que lo declaran, sus errores propios con la forma de la API.
+ * los que lo declaran, sus errores propios con la forma de la API. El callback de Google se suma
+ * a mano porque Better Auth no lo genera.
  */
 export async function buildAuthOpenApiDocs(auth: Auth): Promise<AuthOpenApiDocs> {
   const generated = (await auth.api.generateOpenAPISchema()) as unknown as OpenAPIV3.Document
@@ -154,6 +229,8 @@ export async function buildAuthOpenApiDocs(auth: Auth): Promise<AuthOpenApiDocs>
       [endpoint.method]: buildOperation(operation, endpoint),
     }
   }
+
+  paths[GOOGLE_CALLBACK_PATH] = { get: GOOGLE_CALLBACK_OPERATION }
 
   return { paths, schemas: pickSchemaObjects(generated.components?.schemas ?? {}) }
 }
