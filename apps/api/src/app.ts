@@ -12,6 +12,7 @@ import { createPrismaClient, type PrismaClient } from './config/database.ts'
 import type { Env } from './config/env.ts'
 import { authModule } from './modules/auth/index.ts'
 import { healthModule } from './modules/health/index.ts'
+import { usersModule } from './modules/users/index.ts'
 import { authPlugin } from './plugins/auth.plugin.ts'
 import { corsPlugin } from './plugins/cors.plugin.ts'
 import { errorHandlerPlugin } from './plugins/error-handler.plugin.ts'
@@ -64,6 +65,7 @@ export async function buildApp({
 
   await app.register(authModule, { prefix: appConfig.apiPrefix, baseUrl: env.BETTER_AUTH_URL })
   await app.register(healthModule, { prefix: appConfig.apiPrefix })
+  await app.register(usersModule, { prefix: appConfig.apiPrefix })
 
   return app
 }
