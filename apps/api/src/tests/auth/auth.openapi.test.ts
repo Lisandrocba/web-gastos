@@ -20,11 +20,13 @@ describe('buildAuthOpenApiDocs', () => {
 
     const { paths } = await buildAuthOpenApiDocs(auth)
 
-    expect(Object.keys(paths)).toEqual(['/api/auth/get-session'])
+    // La vuelta de Google (callback/google) se suma a mano: Better Auth no la genera.
+    expect(Object.keys(paths)).toEqual(['/api/auth/get-session', '/api/auth/callback/google'])
     expect(paths['/api/auth/get-session']?.get).toMatchObject({
       tags: [AUTH_TAG],
       security: sessionSecurity,
     })
+    expect(paths['/api/auth/callback/google']?.get).toMatchObject({ tags: [AUTH_TAG] })
   })
 
   it('copia los schemas de Better Auth y descarta las referencias', async () => {

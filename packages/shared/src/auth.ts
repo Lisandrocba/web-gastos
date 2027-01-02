@@ -34,3 +34,16 @@ export function findPasswordProblem(password: string): PasswordProblem | null {
 
   return null
 }
+
+/**
+ * `code` que puede traer `?error=` en la vuelta de `GET /api/auth/callback/google` (LIS-17, ver
+ * specs/auth.md "Errores de la vuelta de Google"). Los usa la API para traducir los códigos de
+ * Better Auth y la web (LIS-22) para elegir el mensaje que muestra.
+ */
+export const GOOGLE_SIGN_IN_ERROR_CODES = [
+  'GOOGLE_SIGN_IN_CANCELLED',
+  'ACCOUNT_NOT_LINKED',
+  'EMAIL_NOT_VERIFIED',
+  'GOOGLE_SIGN_IN_FAILED',
+] as const
+export type GoogleSignInErrorCode = (typeof GOOGLE_SIGN_IN_ERROR_CODES)[number]

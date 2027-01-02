@@ -15,11 +15,14 @@ import { appConfig } from '../../config/app.config.ts'
 import {
   EMAIL_VERIFICATION_EXPIRES_IN_HOURS,
   EMAIL_VERIFICATION_EXPIRES_IN_SECONDS,
+  GOOGLE_SIGN_IN_ERROR_WEB_PATH,
+  GOOGLE_SIGN_IN_SUCCESS_WEB_PATH,
   VERIFY_EMAIL_WEB_PATH,
 } from '../../config/auth.config.ts'
 import type { PrismaClient } from '../../config/database.ts'
 import type { Env } from '../../config/env.ts'
 import type { MailSender } from '../../shared/mail/mail-sender.ts'
+import { buildSocialProviders } from './google-provider.ts'
 import { buildVerificationEmail } from './verification-email.ts'
 import type { Auth, SessionUser } from './auth.types.ts'
 
@@ -34,8 +37,10 @@ export const AUTH_BASE_PATH = `${appConfig.apiPrefix}/auth`
 
 /**
  * Configura Better Auth: email y contraseña con verificación obligatoria, Google solo si están
- * sus credenciales, y el límite de intentos solo en producción. Better Auth expone sus propios
- * endpoints bajo AUTH_BASE_PATH (registro, login, logout, sesión, verificación).
+ * sus credenciales (con vinculación automática y verificación obligatoria propias, ver
+ * specs/auth.md "Inicio de sesión con Google"), y el límite de intentos solo en producción.
+ * Better Auth expone sus propios endpoints bajo AUTH_BASE_PATH (registro, login, logout, sesión,
+ * verificación, Google).
  */
 export function createAuth({ prisma, env, mailSender, logger }: CreateAuthDependencies) {
   return betterAuth({
@@ -62,20 +67,32 @@ export function createAuth({ prisma, env, mailSender, logger }: CreateAuthDepend
       sendVerificationEmail: ({ user, token }) =>
         sendVerificationMail({ mailSender, logger, webOrigin: env.WEB_ORIGIN, user, token }),
     },
+    account: {
+      // Sin cifrar, quedarían en texto plano en la base (ver specs/auth.md, modelo de datos).
+      encryptOAuthTokens: true,
+      accountLinking: {
+        enabled: true,
+        // No se vincula Google a una cuenta local sin verificar: evita que alguien prepare una
+        // cuenta con el email ajeno esperando que la dueña real entre con Google (decisión LIS-17
+        // "Cuenta existente con el mismo email"). Sin `trustedProviders`: la vinculación también
+        // exige que Google informe el email verificado.
+        requireLocalEmailVerified: true,
+      },
+    },
+    // Vuelta de Google sin `state` parseable (cookie del flujo ausente, vencida o repetida): el
+    // resto de los errores los arma el `state` guardado en `generateState` (ver auth.controller.ts).
+    onAPIError: { errorURL: `${env.WEB_ORIGIN}${GOOGLE_SIGN_IN_ERROR_WEB_PATH}` },
     rateLimit: {
       enabled: env.NODE_ENV === 'production',
     },
     hooks: {
       before: createAuthMiddleware(async (ctx) => {
-        if (ctx.path !== '/sign-up/email') return
-
         const body = ctx.body as Record<string, unknown> | undefined
-        if (!isValidSignUpBody(body)) return
 
-        const name = normalizeSignUpName(body.name)
-        assertStrongPassword(body.password)
+        if (ctx.path === '/sign-up/email') return prepareSignUpBody(body)
+        if (ctx.path === '/sign-in/social') return withGoogleSignInDefaults(body, env.WEB_ORIGIN)
 
-        return { context: { body: { ...body, name } } }
+        return undefined
       }),
     },
     socialProviders: buildSocialProviders(env),
@@ -85,21 +102,20 @@ export function createAuth({ prisma, env, mailSender, logger }: CreateAuthDepend
   })
 }
 
-function buildSocialProviders({ GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET }: Env) {
-  if (!GOOGLE_CLIENT_ID || !GOOGLE_CLIENT_SECRET) {
-    return {}
-  }
-
-  return {
-    google: { clientId: GOOGLE_CLIENT_ID, clientSecret: GOOGLE_CLIENT_SECRET },
-  }
-}
-
 /**
  * El hook de registro solo corre sus propias validaciones si los datos básicos ya son correctos;
  * si no, deja que la validación del body de Better Auth responda `VALIDATION_ERROR` (orden de la
  * spec: datos faltantes o de otro tipo, primero que cualquier otro problema).
  */
+function prepareSignUpBody(body: Record<string, unknown> | undefined) {
+  if (!isValidSignUpBody(body)) return undefined
+
+  const name = normalizeSignUpName(body.name)
+  assertStrongPassword(body.password)
+
+  return { context: { body: { ...body, name } } }
+}
+
 function isValidSignUpBody(
   body: Record<string, unknown> | undefined,
 ): body is { name: string; email: string; password: string } {
@@ -111,6 +127,31 @@ function isValidSignUpBody(
   }
 
   return z.email().safeParse(email).success
+}
+
+/**
+ * Completa `callbackURL` y `errorCallbackURL` con las páginas de la web cuando no vienen (ver
+ * specs/auth.md, "Vuelta a la web"): sin este hook, Better Auth los completaría con la propia
+ * API (`callbackURL`) o con su página de error (`errorCallbackURL`). Solo actúa sobre los campos
+ * que faltan (`undefined`); un valor de otro tipo se deja para que responda `VALIDATION_ERROR`.
+ */
+export function withGoogleSignInDefaults(
+  body: Record<string, unknown> | undefined,
+  webOrigin: string,
+): { context: { body: Record<string, unknown> } } | undefined {
+  if (!body) return undefined
+
+  const defaults: Record<string, unknown> = {}
+  if (body.callbackURL === undefined) {
+    defaults.callbackURL = `${webOrigin}${GOOGLE_SIGN_IN_SUCCESS_WEB_PATH}`
+  }
+  if (body.errorCallbackURL === undefined) {
+    defaults.errorCallbackURL = `${webOrigin}${GOOGLE_SIGN_IN_ERROR_WEB_PATH}`
+  }
+
+  if (Object.keys(defaults).length === 0) return undefined
+
+  return { context: { body: { ...body, ...defaults } } }
 }
 
 const NAME_MIN_LENGTH = 1

@@ -19,13 +19,17 @@ const API_DESCRIPTION = `API de Web Gastos.
 con \`POST /api/auth/sign-in/email\` desde esta misma página. El navegador guarda la cookie de
 sesión y la manda sola en las siguientes llamadas. Las rutas con candado la necesitan.
 
+El inicio de sesión con Google no se puede probar entero desde "Try it out": la vuelta
+(\`callback/google\`) la llama el navegador cuando vuelve de Google, no esta página (ver README,
+"Probar la API" > "Inicio de sesión con Google").
+
 Todos los errores tienen la forma \`{ error: { code, message, details? } }\`.
 
 Cada respuesta trae la cabecera \`x-request-id\`; incluila al reportar un error.`
 
 /** Un tag por módulo. Al crear un módulo nuevo, sumarlo acá con su descripción. */
 const TAGS = [
-  { name: AUTH_TAG, description: 'Registro, login y sesión (Better Auth)' },
+  { name: AUTH_TAG, description: 'Registro, login y sesión, con email o Google (Better Auth)' },
   { name: 'health', description: 'Estado de la API' },
   { name: 'users', description: 'Usuario logueado' },
 ]

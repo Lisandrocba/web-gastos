@@ -5,10 +5,11 @@ import { registerAuthRoutes } from './auth.routes.ts'
 
 interface AuthModuleOptions {
   baseUrl: string
+  webOrigin: string
 }
 
-export async function authModule(app: FastifyInstance, { baseUrl }: AuthModuleOptions) {
-  const controller = createAuthController(app.auth, baseUrl)
+export async function authModule(app: FastifyInstance, { baseUrl, webOrigin }: AuthModuleOptions) {
+  const controller = createAuthController(app.auth, { baseUrl, webOrigin })
   registerAuthRoutes(app, controller)
 }
 

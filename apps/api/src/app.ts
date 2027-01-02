@@ -63,7 +63,11 @@ export async function buildApp({
     await app.register(swaggerPlugin)
   }
 
-  await app.register(authModule, { prefix: appConfig.apiPrefix, baseUrl: env.BETTER_AUTH_URL })
+  await app.register(authModule, {
+    prefix: appConfig.apiPrefix,
+    baseUrl: env.BETTER_AUTH_URL,
+    webOrigin: env.WEB_ORIGIN,
+  })
   await app.register(healthModule, { prefix: appConfig.apiPrefix })
   await app.register(usersModule, { prefix: appConfig.apiPrefix })
 
